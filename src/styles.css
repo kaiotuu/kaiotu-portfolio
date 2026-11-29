@@ -478,3 +478,23 @@ dialog#viewer::backdrop{background:rgba(2,2,4,.97);-webkit-backdrop-filter:none;
 .hero::after{background:linear-gradient(90deg,var(--bg) 4%,rgba(5,5,7,.72) 42%,transparent 78%),linear-gradient(0deg,var(--bg),transparent 30%),linear-gradient(180deg,var(--bg),transparent 18%)}
 @media(max-width:820px){.wall{opacity:.26}.wt img{width:200px}.hero::after{background:linear-gradient(0deg,var(--bg),rgba(5,5,7,.6) 45%,rgba(5,5,7,.45))}}
 @media(prefers-reduced-motion:reduce){.wt{animation:none!important}}
+
+/* ===== MONOCHROME: no blue, white/gray only ===== */
+:root{--accent:#0c0c10;--accent2:#0c0c10;--grad:#0c0c10;--btn:#0c0c10;--btn-h:#25252d;--blue:#0c0c10;--link:#0c0c10}
+:root[data-theme=dark]{--accent:#f5f5f7;--accent2:#f5f5f7;--grad:#f5f5f7;--btn:#f5f5f7;--btn-h:#fff;--blue:#f5f5f7;--link:#f5f5f7}
+::selection{background:#f5f5f7;color:#050507}
+.aurora{background:radial-gradient(60vmax 26vmax at 80% -12vmax,rgba(255,255,255,.05),transparent 70%),var(--bg)}
+footer::after{background:radial-gradient(closest-side,rgba(255,255,255,.07),transparent)}
+.btn:not(.ghost),.viewall{background:var(--btn);color:#fff}
+:root[data-theme=dark] .btn:not(.ghost),:root[data-theme=dark] .viewall{background:#f5f5f7;color:#050507}
+.btn:not(.ghost):hover,.viewall:hover,:root[data-theme=dark] .btn:not(.ghost):hover,:root[data-theme=dark] .viewall:hover{background:var(--btn-h)}
+:root[data-theme=dark] .btn:not(.ghost):hover,:root[data-theme=dark] .viewall:hover{background:#fff}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.hero .lead .bl,footer .big .bl,:root:not([data-theme=dark]) .hero .lead .bl,:root:not([data-theme=dark]) footer .big .bl{color:var(--mute);-webkit-text-fill-color:currentColor}
+:root[data-theme=dark] .hero .lead .bl,:root[data-theme=dark] footer .big .bl{color:#8b8d99}
+.sec-head h2::after,.hn a::after,.prog{background:var(--fg)}
+.dot{background:var(--fg)}
+:focus-visible{outline-color:var(--fg)}
+.x .go,.lnk{color:var(--fg)}
+.row .thumb:hover,.x a.card[href]:hover{border-color:rgba(255,255,255,.3)}
+.skills li:hover,.icons a:hover,.icons button:hover{border-color:var(--mute)}
