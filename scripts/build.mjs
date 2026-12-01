@@ -133,8 +133,6 @@ const wall = wallRows.join('');
 const tg = esc(site.tagline), amp = tg.indexOf('&amp;');
 const leadHtml = amp > 0 ? `${tg.slice(0, amp + 5)}<br><span class="bl">${tg.slice(amp + 5).trim()}</span>` : tg;
 const hero = site.photo && manifest[site.photo] ? `<div class="portrait">${photo}</div>` : '';
-const credits = cache.items.filter((e) => e.resolved && e.name).sort((a, b) => (b.visits || 0) - (a.visits || 0)).map((e) => e.name.replace(/\[[^\]]*\]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 6);
-const proofHtml = credits.length ? `<div class="proof"><div class="wrap"><span>Worked on</span><ul>${credits.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div></div>` : '';
 const stylesLine = site.styles.map(esc).join(' · ');
 
 const ld = {
@@ -162,7 +160,7 @@ const html = `<!doctype html>
 <meta name="theme-color" content="#050506">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=localStorage.getItem('kt-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;document.documentElement.classList.add('js')</script>
-<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 ${origin ? `<link rel="canonical" href="${origin}/">` : '<!-- canonical: set "url" in content/site.json once the domain is known -->'}
 <meta property="og:type" content="website">
@@ -206,19 +204,17 @@ ${avail("top")}
 <p class="lead">${leadHtml}</p>
 <p class="intro">${esc(site.intro)}</p>
 <p class="styles">${stylesLine}</p>
-<div class="actions"><button type="button" class="btn" data-hire>Hire me <i>\u2197</i></button><a class="btn ghost" href="#work">View work <i>\u2193</i></a></div>
+<div class="actions"><a class="btn" href="#work">View work <i>\u2193</i></a><a class="btn ghost" href="#contributions">Experiences <i>\u2193</i></a></div>
 <ul class="stats">${statsHtml}</ul>
 </div>
 ${hero}
 </div></section>
-${proofHtml}
 
 
 <section id="work" class="alt"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">Selected work</span><h2>Work</h2><p class="sub2">Selected pieces across every style.</p></div>
+<div class="sec-head"><span class="eyebrow">01 — Work</span><h2>Work</h2><p class="sub2">Selected pieces across every style.</p></div>
 <div class="tabs" role="tablist" aria-label="Categories">${tabsHtml}</div>
 ${catHtml}
-<div class="wcta"><p>Need something like this for your game?</p><button type="button" class="btn" data-hire>Let\u2019s connect <i>\u2197</i></button></div>
 </div></section>
 
 <section id="recent" class="recent"><div class="wrap">
@@ -227,12 +223,12 @@ ${recentHtml}
 </div></section>
 
 <section id="contributions" class="alt"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">Experiences</span><h2>Contributions</h2><p class="sub2">Roblox experiences I\u2019ve contributed to.</p></div>
+<div class="sec-head"><span class="eyebrow">02 — Experiences</span><h2>Contributions</h2><p class="sub2">Roblox experiences I\u2019ve contributed to.</p></div>
 <ul class="xgrid">${xHtml}</ul>
 </div></section>
 
 <section id="about"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">About</span><h2>About Me</h2></div>
+<div class="sec-head"><span class="eyebrow">03 — About</span><h2>About Me</h2></div>
 <div class="about">
 <div class="t">${site.about.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
 <div>
@@ -254,7 +250,6 @@ ${avail("foot")}
 <p class="fine">© ${year} ${esc(site.name)}</p>
 </div></footer>
 
-<button type="button" class="fab" data-hire aria-label="Hire me">Let\u2019s connect <i>\u2197</i></button>
 <dialog id="viewer" aria-label="Image viewer"><div class="v">
 <div class="v-top"><span id="v-count" class="v-count"></span><button type="button" class="round" id="v-close" aria-label="Close viewer">${ico('<path d="M5 5l14 14M19 5L5 19"/>')}</button></div>
 <div class="v-stage" id="v-stage"><img id="v-img" alt="" draggable="false"><button type="button" class="vnav l" id="v-prev" aria-label="Previous image">${ico('<path d="M15 5l-7 7 7 7"/>').replace('width="20" height="20"', 'width="26" height="26"').replace('stroke-width="1.8"', 'stroke-width="2.2"')}</button><button type="button" class="vnav r" id="v-next" aria-label="Next image">${ico('<path d="M9 5l7 7-7 7"/>').replace('width="20" height="20"', 'width="26" height="26"').replace('stroke-width="1.8"', 'stroke-width="2.2"')}</button></div>

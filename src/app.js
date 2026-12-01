@@ -35,9 +35,6 @@ tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t)
 
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.wc');if(c&&!e.target.closest('.thumb')){const t=c.querySelector('.thumb');if(t)t.click()}});
 
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-hire]')&&!e.target.closest('#contact-btn')){e.preventDefault();$('#contact-btn').click()}});
-{const fab=$('.fab');if(fab){const f=()=>fab.classList.toggle('show',scrollY>620);addEventListener('scroll',f,{passive:true});f()}}
-
 /* menu */
 const menu=$('#menu'),scrim=$('#scrim'),burger=$('#burger');
 const setMenu=(o,focus=true)=>{menu.classList.toggle('open',o);scrim.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);
