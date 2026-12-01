@@ -77,7 +77,7 @@ const idxR = new Map(recent.map((it, i) => [it, gallery.length + i]));
 const thumbSizes = '(min-width:1000px) 30vw, (min-width:701px) 45vw, 76vw';
 const altOf = (it) => it.alt || it.title || '3D artwork by kaiotu';
 const arrow = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const VISIBLE = 6; // cards shown in full (3 per row, 2 rows); more than this shows a faded peek of the next row and "View all"
+const VISIBLE = 8; // cards shown in full (3 per row, 2 rows); more than this shows a faded peek of the next row and "View all"
 const shelfCats = [...works.categories, { id: 'all', name: 'All' }];   // "All" = every gallery piece (never the Recent-only items)
 const firstShown = Math.max(0, shelfCats.findIndex((c) => (c.id === 'all' ? gallery : gallery.filter((i) => i.category === c.id)).length > 0));   // open on the first category that has pieces
 const ico = (d, extra = '') => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
@@ -133,6 +133,8 @@ const wall = wallRows.join('');
 const tg = esc(site.tagline), amp = tg.indexOf('&amp;');
 const leadHtml = amp > 0 ? `${tg.slice(0, amp + 5)}<br><span class="bl">${tg.slice(amp + 5).trim()}</span>` : tg;
 const hero = site.photo && manifest[site.photo] ? `<div class="portrait">${photo}</div>` : '';
+const credits = cache.items.filter((e) => e.resolved && e.name).sort((a, b) => (b.visits || 0) - (a.visits || 0)).map((e) => e.name.replace(/\[[^\]]*\]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 6);
+const proofHtml = credits.length ? `<div class="proof"><div class="wrap"><span>Worked on</span><ul>${credits.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div></div>` : '';
 const stylesLine = site.styles.map(esc).join(' · ');
 
 const ld = {
@@ -204,17 +206,19 @@ ${avail("top")}
 <p class="lead">${leadHtml}</p>
 <p class="intro">${esc(site.intro)}</p>
 <p class="styles">${stylesLine}</p>
-<div class="actions"><a class="btn" href="#work">Explore My Work <i>\u2197</i></a><a class="btn ghost" href="#contributions">Contributions <i>\u2193</i></a></div>
+<div class="actions"><button type="button" class="btn" data-hire>Hire me <i>\u2197</i></button><a class="btn ghost" href="#work">View work <i>\u2193</i></a></div>
 <ul class="stats">${statsHtml}</ul>
 </div>
 ${hero}
 </div></section>
+${proofHtml}
 
 
 <section id="work" class="alt"><div class="wrap">
 <div class="sec-head"><span class="eyebrow">Selected work</span><h2>Work</h2><p class="sub2">Selected pieces across every style.</p></div>
 <div class="tabs" role="tablist" aria-label="Categories">${tabsHtml}</div>
 ${catHtml}
+<div class="wcta"><p>Need something like this for your game?</p><button type="button" class="btn" data-hire>Let\u2019s connect <i>\u2197</i></button></div>
 </div></section>
 
 <section id="recent" class="recent"><div class="wrap">
@@ -250,6 +254,7 @@ ${avail("foot")}
 <p class="fine">© ${year} ${esc(site.name)}</p>
 </div></footer>
 
+<button type="button" class="fab" data-hire aria-label="Hire me">Let\u2019s connect <i>\u2197</i></button>
 <dialog id="viewer" aria-label="Image viewer"><div class="v">
 <div class="v-top"><span id="v-count" class="v-count"></span><button type="button" class="round" id="v-close" aria-label="Close viewer">${ico('<path d="M5 5l14 14M19 5L5 19"/>')}</button></div>
 <div class="v-stage" id="v-stage"><img id="v-img" alt="" draggable="false"><button type="button" class="vnav l" id="v-prev" aria-label="Previous image">${ico('<path d="M15 5l-7 7 7 7"/>').replace('width="20" height="20"', 'width="26" height="26"').replace('stroke-width="1.8"', 'stroke-width="2.2"')}</button><button type="button" class="vnav r" id="v-next" aria-label="Next image">${ico('<path d="M9 5l7 7-7 7"/>').replace('width="20" height="20"', 'width="26" height="26"').replace('stroke-width="1.8"', 'stroke-width="2.2"')}</button></div>
