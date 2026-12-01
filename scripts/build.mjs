@@ -160,7 +160,7 @@ const html = `<!doctype html>
 <meta name="theme-color" content="#050506">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=localStorage.getItem('kt-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;document.documentElement.classList.add('js')</script>
-<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 ${origin ? `<link rel="canonical" href="${origin}/">` : '<!-- canonical: set "url" in content/site.json once the domain is known -->'}
 <meta property="og:type" content="website">
@@ -212,7 +212,7 @@ ${hero}
 
 
 <section id="work" class="alt"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">01 — Work</span><h2>Work</h2><p class="sub2">Selected pieces across every style.</p></div>
+<div class="sec-head"><span class="eyebrow">Selected work</span><h2>Work</h2><p class="sub2">Selected pieces across every style.</p></div>
 <div class="tabs" role="tablist" aria-label="Categories">${tabsHtml}</div>
 ${catHtml}
 </div></section>
@@ -223,12 +223,12 @@ ${recentHtml}
 </div></section>
 
 <section id="contributions" class="alt"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">02 — Experiences</span><h2>Contributions</h2><p class="sub2">Roblox experiences I\u2019ve contributed to.</p></div>
+<div class="sec-head"><span class="eyebrow">Experiences</span><h2>Contributions</h2><p class="sub2">Roblox experiences I\u2019ve contributed to.</p></div>
 <ul class="xgrid">${xHtml}</ul>
 </div></section>
 
 <section id="about"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">03 — About</span><h2>About Me</h2></div>
+<div class="sec-head"><span class="eyebrow">About</span><h2>About Me</h2></div>
 <div class="about">
 <div class="t">${site.about.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
 <div>
