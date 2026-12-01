@@ -536,3 +536,15 @@ footer{border-top:1px solid var(--line)}
 .wf .wd{grid-column:1/-1;margin:6px 0 0;min-height:0;font-size:14px;line-height:1.55}
 .wc .thumb img{transition:transform .8s var(--ease)}
 .wc:hover .thumb img{transform:scale(1.05)}
+
+/* ===== ARTSTATION-STYLE GRID: image-only tiles, tight gaps, title appears on hover ===== */
+.row{gap:14px}
+.wc{position:relative;padding:0;border:0;border-radius:10px;background:none;box-shadow:none;overflow:hidden;transition:none}
+.wc:hover{transform:none;box-shadow:none;border:0}
+.wc .thumb{border-radius:10px;aspect-ratio:4/3;background:#111115}
+.wf{position:absolute;left:0;right:0;bottom:0;padding:46px 16px 14px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));opacity:0;transform:translateY(8px);transition:opacity .3s,transform .4s var(--ease);pointer-events:none}
+.wc:hover .wf,.wc:focus-within .wf{opacity:1;transform:none}
+.wf h3{color:#fff;font-size:clamp(15px,1.3vw,18px);font-weight:600;letter-spacing:-.02em}
+.wf i{color:rgba(255,255,255,.8)}
+.wc:hover .wf i{color:#fff}
+@media(hover:none){.wf{opacity:1;transform:none;padding-top:36px}}
