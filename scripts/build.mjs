@@ -86,7 +86,7 @@ const catIco = (c) => ico(catPaths[c] || catPaths.assets);
 const catHtml = shelfCats.map((c, ci) => {
   const list = c.id === 'all' ? gallery : gallery.filter((i) => i.category === c.id);
   const lis = list.length
-    ? list.map((it) => `<li class="item"><article class="wc"><header class="wh"><span class="wi">${catIco(it.category)}</span><h3>${esc(it.title || 'Untitled')}</h3></header><p class="wd">${esc(it.description || (works.categories.find((c) => c.id === it.category) || {}).desc || '')}</p><button type="button" class="thumb" data-i="${idxG.get(it)}" aria-label="View ${esc(it.title || 'artwork')}${it.imgs.length > 1 ? ` (${it.imgs.length} images)` : ''}">${picture(it.imgs[0].rel, { sizes: thumbSizes, alt: altOf(it) })}</button></article></li>`).join('')
+    ? list.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxG.get(it)}" aria-label="View ${esc(it.title || 'artwork')}${it.imgs.length > 1 ? ` (${it.imgs.length} images)` : ''}">${picture(it.imgs[0].rel, { sizes: thumbSizes, alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3><i aria-hidden="true">\u2197</i>${it.description ? `<p class="wd">${esc(it.description)}</p>` : ''}</div></article></li>`).join('')
     : '<li class="rempty"><div><b>No creations yet.</b><br>New projects will appear here soon.</div></li>';
   const more = list.length > VISIBLE
     ? `<div class="more"><button type="button" class="viewall" aria-expanded="false">View all (${list.length})</button></div>` : '';
