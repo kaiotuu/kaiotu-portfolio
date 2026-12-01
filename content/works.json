@@ -2,19 +2,23 @@
   "categories": [
     {
       "id": "weapons",
-      "name": "Firearms & Melee Weapons"
+      "name": "Firearms & Melee Weapons",
+      "desc": "Game-ready weapon model with clean topology and detailed textures."
     },
     {
       "id": "clothes",
-      "name": "3D Clothes"
+      "name": "3D Clothes",
+      "desc": "3D clothing and character gear built for Roblox avatars."
     },
     {
       "id": "vehicles",
-      "name": "Cars & Vehicles"
+      "name": "Cars & Vehicles",
+      "desc": "Detailed vehicle model built for games."
     },
     {
       "id": "assets",
-      "name": "Game Assets"
+      "name": "Game Assets",
+      "desc": "Environment and prop assets built to drop straight into a game."
     }
   ],
   "previewCount": 3,

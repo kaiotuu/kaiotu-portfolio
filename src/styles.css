@@ -498,3 +498,28 @@ footer::after{background:radial-gradient(closest-side,rgba(255,255,255,.07),tran
 .x .go,.lnk{color:var(--fg)}
 .row .thumb:hover,.x a.card[href]:hover{border-color:rgba(255,255,255,.3)}
 .skills li:hover,.icons a:hover,.icons button:hover{border-color:var(--mute)}
+
+/* ===== CASE-STUDY CARDS: icon + title, short description, inset image (reference: Framer card) ===== */
+.row .item{display:block}
+.wc{display:flex;flex-direction:column;height:100%;padding:clamp(18px,1.8vw,26px);border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--card-base);border:1px solid var(--line);box-shadow:0 30px 70px -40px #000;cursor:pointer;transition:transform .45s var(--ease),border-color .3s,box-shadow .45s}
+.wc:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.24);box-shadow:0 36px 80px -34px #000}
+:root:not([data-theme=dark]) .wc{background:#fff;box-shadow:0 20px 50px -34px rgba(20,30,70,.4)}
+.wh{display:flex;align-items:center;gap:11px}
+.wi{display:grid;place-items:center;color:var(--mute);flex:none}.wi svg{width:22px;height:22px}
+.wh h3{font-size:clamp(18px,1.6vw,21px);font-weight:700;letter-spacing:-.035em;line-height:1.2}
+.wd{margin:12px 0 20px;font-size:14.5px;line-height:1.6;color:var(--mute);min-height:calc(1.6em * 2)}
+.wc .thumb{margin-top:auto;width:100%;aspect-ratio:16/10;border-radius:16px;border:1px solid rgba(255,255,255,.07);transform:none}
+.wc .thumb::before,.wc .thumb::after{display:none}
+.wc .thumb:hover{transform:none;box-shadow:none;border-color:rgba(255,255,255,.16)}
+:root:not([data-theme=dark]) .wc .thumb{border-color:rgba(20,30,70,.1)}
+.skills.tools{margin-bottom:28px}
+.skills.tools li{background:var(--chip);border-color:transparent}
+.x a.card{border-radius:28px;box-shadow:0 30px 70px -40px #000}
+
+/* ===== professional polish: rhythm, hairlines, footer ===== */
+section{padding-block:clamp(64px,8vw,112px)}
+#work{padding-top:clamp(36px,4.5vw,64px)}
+.sec-head{margin-bottom:clamp(28px,3.4vw,48px)}
+.alt{border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.wc:hover{transform:none}}
