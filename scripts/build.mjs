@@ -214,10 +214,9 @@ ${hero}
 
 <section id="work" class="alt"><div class="wrap">
 <div class="sec-head"><span class="eyebrow">Selected work</span><h2>Work</h2><p class="sub2">Selected pieces across every style.</p></div>
-</div>
-<div class="tabbar"><div class="wrap"><div class="tabs" role="tablist" aria-label="Categories">${tabsHtml}</div></div></div>
-<div class="wgrid">${catHtml}</div>
-</section>
+<div class="tabs" role="tablist" aria-label="Categories">${tabsHtml}</div>
+${catHtml}
+</div></section>
 
 <section id="recent" class="recent"><div class="wrap">
 <div class="sec-head"><h2>Recent Work</h2><div class="rtools" id="rtools" hidden><button type="button" class="rarrow" id="rprev" aria-label="Previous" hidden>${arrow('M15 5l-7 7 7 7')}</button><button type="button" class="rarrow" id="rnext" aria-label="Next" hidden>${arrow('M9 5l7 7-7 7')}</button><button type="button" class="pause" id="rpause" aria-pressed="false" aria-label="Pause automatic scrolling">Pause</button></div></div>
