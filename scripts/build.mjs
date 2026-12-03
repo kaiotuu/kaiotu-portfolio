@@ -74,19 +74,20 @@ const all = [...gallery, ...recent];          // index in this list = data-i in 
 const idxG = new Map(gallery.map((it, i) => [it, i]));
 const idxR = new Map(recent.map((it, i) => [it, gallery.length + i]));
 
-const thumbSizes = '(min-width:1000px) 30vw, (min-width:701px) 45vw, 76vw';
+const thumbSizes = '(min-width:1200px) 45vw, (min-width:701px) 60vw, 100vw';   // tiles are square crops of wide renders, so ask for more pixels than the tile's width
 const altOf = (it) => it.alt || it.title || '3D artwork by kaiotu';
 const arrow = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const VISIBLE = 8; // cards shown in full (3 per row, 2 rows); more than this shows a faded peek of the next row and "View all"
+const VISIBLE = 12; // tiles shown in full (divisible by the 6/4/2 columns, so rows stay complete); more than this shows a faded peek of the next row and "View all"
 const shelfCats = [...works.categories, { id: 'all', name: 'All' }];   // "All" = every gallery piece (never the Recent-only items)
 const firstShown = Math.max(0, shelfCats.findIndex((c) => (c.id === 'all' ? gallery : gallery.filter((i) => i.category === c.id)).length > 0));   // open on the first category that has pieces
 const ico = (d, extra = '') => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 const catPaths = { weapons: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', clothes: '<path d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>', vehicles: '<path d="M5 16v-5l2-5h10l2 5v5M3 16h18M7 16v2M17 16v2"/>', assets: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>' };
 const catIco = (c) => ico(catPaths[c] || catPaths.assets);
+const catName = new Map(shelfCats.map((c) => [c.id, c.name]));
 const catHtml = shelfCats.map((c, ci) => {
   const list = c.id === 'all' ? gallery : gallery.filter((i) => i.category === c.id);
   const lis = list.length
-    ? list.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxG.get(it)}" aria-label="View ${esc(it.title || 'artwork')}${it.imgs.length > 1 ? ` (${it.imgs.length} images)` : ''}">${picture(it.imgs[0].rel, { sizes: thumbSizes, alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3><i aria-hidden="true">\u2197</i>${it.description ? `<p class="wd">${esc(it.description)}</p>` : ''}</div></article></li>`).join('')
+    ? list.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxG.get(it)}" aria-label="View ${esc(it.title || 'artwork')}${it.imgs.length > 1 ? ` (${it.imgs.length} images)` : ''}">${picture(it.imgs[0].rel, { sizes: thumbSizes, alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3><p class="wk">${esc(catName.get(it.category) || '')}</p>${it.description ? `<p class="wd">${esc(it.description)}</p>` : ''}</div></article></li>`).join('')
     : '<li class="rempty"><div><b>No creations yet.</b><br>New projects will appear here soon.</div></li>';
   const more = list.length > VISIBLE
     ? `<div class="more"><button type="button" class="viewall" aria-expanded="false">View all (${list.length})</button></div>` : '';
@@ -213,9 +214,10 @@ ${hero}
 
 <section id="work" class="alt"><div class="wrap">
 <div class="sec-head"><span class="eyebrow">Selected work</span><h2>Work</h2><p class="sub2">Selected pieces across every style.</p></div>
-<div class="tabs" role="tablist" aria-label="Categories">${tabsHtml}</div>
-${catHtml}
-</div></section>
+</div>
+<div class="tabbar"><div class="wrap"><div class="tabs" role="tablist" aria-label="Categories">${tabsHtml}</div></div></div>
+<div class="wgrid">${catHtml}</div>
+</section>
 
 <section id="recent" class="recent"><div class="wrap">
 <div class="sec-head"><h2>Recent Work</h2><div class="rtools" id="rtools" hidden><button type="button" class="rarrow" id="rprev" aria-label="Previous" hidden>${arrow('M15 5l-7 7 7 7')}</button><button type="button" class="rarrow" id="rnext" aria-label="Next" hidden>${arrow('M9 5l7 7-7 7')}</button><button type="button" class="pause" id="rpause" aria-pressed="false" aria-label="Pause automatic scrolling">Pause</button></div></div>
