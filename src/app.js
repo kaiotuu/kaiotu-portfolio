@@ -92,7 +92,9 @@ const render=()=>{tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.cat==
     const b=$('.viewall',c);
     if(b){b.setAttribute('aria-expanded',expanded);b.textContent=expanded?'Show less':`View all (${c.dataset.n})`}
     fit(c)})};
-tabs.forEach(t=>t.onclick=()=>{view=t.dataset.cat;expanded=false;render()});
+const centerTab=()=>{const tb=$('.tabs'),a=tabs.find(x=>x.dataset.cat===view);if(tb&&a)tb.scrollLeft=a.offsetLeft-(tb.clientWidth-a.offsetWidth)/2};
+tabs.forEach(t=>t.onclick=()=>{view=t.dataset.cat;expanded=false;render();centerTab()});
+$$('.mc').forEach(m=>m.onclick=()=>{view=m.dataset.cat;expanded=false;render();centerTab();$('.tabs').scrollIntoView({block:'center'})});
 cats.forEach(c=>{const v=$('.viewall',c);if(v)v.onclick=()=>{expanded=!expanded;render();if(!expanded)$('.tabs').scrollIntoView({block:'start'})}});
 addEventListener('resize',()=>cats.forEach(c=>!c.hidden&&fit(c)));
 addEventListener('load',()=>cats.forEach(c=>!c.hidden&&fit(c)));
@@ -261,7 +263,7 @@ $$('a[data-app]').forEach(a=>a.addEventListener('click',e=>{
       const it=data.items[+b.dataset.i];if(!it||shown.has(b.dataset.i))return;shown.add(b.dataset.i);T('imp',it.t,b.closest('#recent')?'recent':(it.c||''))}),{threshold:.6});
     $$('.thumb[data-i]').forEach(b=>io.observe(b));
     /* cards of other categories appear when a tab is opened: re-check them */
-    addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[role=tab],.viewall'))setTimeout(()=>$$('.cat:not([hidden]) .thumb[data-i]').forEach(b=>{io.unobserve(b);io.observe(b)}),80)},true);
+    addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[role=tab],.mc,.viewall'))setTimeout(()=>$$('.cat:not([hidden]) .thumb[data-i]').forEach(b=>{io.unobserve(b);io.observe(b)}),80)},true);
   }
   /* time spent in each section (only while the tab is visible), sent as the extra seconds since the last send */
   const dw={},sent={};let cur=null,dt0=0;
@@ -282,7 +284,7 @@ $$('a[data-app]').forEach(a=>a.addEventListener('click',e=>{
   let curTab=(($('.cat:not([hidden])')||{}).dataset||{}).cat||'';
   const hostOf=a=>host(a.href);
   addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('a,button,[role=tab]');if(!el)return;
-    if(el.matches('[role=tab]')){T('tab',el.dataset.cat,curTab);curTab=el.dataset.cat;return}
+    if(el.matches('[role=tab],.mc')){T('tab',el.dataset.cat,curTab);curTab=el.dataset.cat;return}
     if(el.classList.contains('viewall')){setTimeout(()=>T('viewall',curTab,el.getAttribute('aria-expanded')==='true'?'open':'close'));return}
     if(el.matches('.thumb[data-i]')){const it=data.items[+el.dataset.i]||{};T('open',it.t,el.closest('#recent')?'recent':(it.c||''));return}
     if(el.closest('#viewer'))return;

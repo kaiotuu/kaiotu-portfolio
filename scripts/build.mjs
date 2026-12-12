@@ -84,6 +84,8 @@ const ico = (d, extra = '') => `<svg width="20" height="20" viewBox="0 0 24 24" 
 const catPaths = { weapons: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', clothes: '<path d="M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z"/>', vehicles: '<path d="M5 16v-5l2-5h10l2 5v5M3 16h18M7 16v2M17 16v2"/>', assets: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>' };
 const catIco = (c) => ico(catPaths[c] || catPaths.assets);
 const catName = new Map(shelfCats.map((c) => [c.id, c.name]));
+const catCount = new Map(shelfCats.map((c) => [c.id, (c.id === 'all' ? gallery : gallery.filter((i) => i.category === c.id)).length]));
+const realCats = shelfCats.filter((c) => c.id !== 'all' && catCount.get(c.id) > 0);
 const catHtml = shelfCats.map((c, ci) => {
   const list = c.id === 'all' ? gallery : gallery.filter((i) => i.category === c.id);
   const lis = list.length
@@ -91,9 +93,12 @@ const catHtml = shelfCats.map((c, ci) => {
     : '<li class="rempty"><div><b>No creations yet.</b><br>New projects will appear here soon.</div></li>';
   const more = list.length > VISIBLE
     ? `<div class="more"><button type="button" class="viewall" aria-expanded="false">View all (${list.length})</button></div>` : '';
-  return `<div class="cat" data-cat="${c.id}" data-n="${list.length}" data-vis="${VISIBLE}"${ci !== firstShown ? ' hidden' : ''}><div class="gw"><ul class="row">${lis}</ul></div>${more}</div>`;
+  const others = c.id === 'all' ? [] : realCats.filter((o) => o.id !== c.id);
+  const moreCats = others.length
+    ? `<nav class="mc-row" aria-label="Other categories"><span class="mc-l">More categories</span>${others.map((o) => `<button type="button" class="mc" data-cat="${o.id}">${esc(o.name)}<i>${catCount.get(o.id)}</i>${arrow('M5 12h14M13 6l6 6-6 6')}</button>`).join('')}</nav>` : '';
+  return `<div class="cat" data-cat="${c.id}" data-n="${list.length}" data-vis="${VISIBLE}"${ci !== firstShown ? ' hidden' : ''}><div class="gw"><ul class="row">${lis}</ul></div>${more}${moreCats}</div>`;
 }).join('');
-const tabsHtml = shelfCats.map((c, ci) => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${ci === firstShown}">${esc(c.name)}</button>`).join('');
+const tabsHtml = shelfCats.map((c, ci) => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${ci === firstShown}">${esc(c.name)}<span class="n">${catCount.get(c.id)}</span></button>`).join('');
 
 const recentLi = (it, hidden) => { const p = parseDate(it.date); return `<li${hidden ? ' aria-hidden="true" data-clone inert' : ''}><button type="button" class="thumb" data-i="${idxR.get(it)}"${hidden ? ' tabindex="-1"' : ''} aria-label="View ${esc(it.title || 'artwork')}, ${esc(it.dt)}">${picture(it.imgs[0].rel, { sizes: '200px', alt: hidden ? '' : altOf(it) })}</button><p class="cap"><span>${esc(it.title || '')}</span><time class="rel" datetime="${esc(it.date)}" data-t="${p.t}" data-p="${p.prec}" title="${esc(it.dt)}">${esc(it.dt)}</time></p></li>`; };
 const recentHtml = recent.length
@@ -213,7 +218,7 @@ ${hero}
 
 
 <section id="work" class="alt"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">Selected work</span><h2>Work</h2><p class="sub2">Selected pieces across every style.</p></div>
+<div class="sec-head"><span class="eyebrow">Selected work</span><h2>Work</h2><p class="sub2">${gallery.length} pieces in ${realCats.length} categories.</p></div>
 <div class="tabs" role="tablist" aria-label="Categories">${tabsHtml}</div>
 ${catHtml}
 </div></section>
