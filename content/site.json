@@ -5,6 +5,7 @@
   "description": "Portfolio of kaiotu, a 3D artist working across realistic, stylized, low-poly, hand-painted and anime-inspired styles: modeling, texturing and digital assets.",
   "url": "",
   "tagline": "3D Artist & Game Developer",
+  "introAnimation": true,
   "intro": "Creating 3D models, textures, and digital assets across a variety of styles, techniques, and visual directions.",
   "styles": [
     "Realistic",

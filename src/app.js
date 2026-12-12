@@ -5,7 +5,7 @@ let T=()=>{}; // analytics hook (replaced at the bottom when analytics is on)
 
 /* theme: initial value is set by an inline <head> script (no flash) */
 const tb=$('#theme'),tc=$('meta[name=theme-color]');
-const applyTheme=t=>{root.dataset.theme=t;tb.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');tc.content=t==='dark'?'#050506':'#f6f6f8'};
+const applyTheme=t=>{root.dataset.theme=t;tb.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');tc.content=t==='dark'?'#030304':'#f6f6f8'};
 applyTheme(root.dataset.theme||'dark');
 tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('kt-theme',t)}catch{}};
 
@@ -34,6 +34,20 @@ tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t)
 }
 
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.wc');if(c&&!e.target.closest('.thumb')){const t=c.querySelector('.thumb');if(t)t.click()}});
+
+/* intro: the brick goes blockout > model > texture > render, then the curtain lifts (first visit of a session; click or Esc skips) */
+{const I=$('#intro');
+ if(I&&root.classList.contains('intro')){
+  try{sessionStorage.setItem('kt_i','1')}catch{}
+  const st=['Blockout','Model','Texture','Render'],L=$('.in-step',I),P=$('.in-pct',I),B=$('.in-bar span',I),D=2000;let t0=0,s=-1,end=0,raf=0;
+  const esc=e=>{if(e.key==='Escape')done()};
+  function done(){if(end)return;end=1;cancelAnimationFrame(raf);removeEventListener('keydown',esc);I.classList.add('out');root.classList.add('ih');setTimeout(()=>{root.classList.remove('intro');I.remove()},1000)}
+  const step=n=>{if(n===s)return;s=n;I.dataset.s=n;L.textContent=st[n]};
+  const tick=now=>{if(end)return;if(!t0)t0=now;const k=Math.min(1,(now-t0)/D),e=.5-Math.cos(Math.PI*k)/2;step(Math.min(3,Math.floor(k*4)));P.textContent=Math.round(e*100)+'%';B.style.transform='scaleX('+e+')';if(k<1)raf=requestAnimationFrame(tick);else setTimeout(done,350)};
+  step(0);raf=requestAnimationFrame(tick);
+  I.addEventListener('pointerdown',done);addEventListener('keydown',esc);
+  setTimeout(done,4500);
+ }else if(I)I.remove()}
 
 /* menu */
 const menu=$('#menu'),scrim=$('#scrim'),burger=$('#burger');

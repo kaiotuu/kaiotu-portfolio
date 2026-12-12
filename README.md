@@ -74,3 +74,12 @@ Tests: `npm run analytics:test` (collector, login, lockout, stats and reset agai
 
 ## Availability badge
 The "Available for work" pill (top of the page and above "Let's connect") is controlled in `content/site.json` → `availability`. Set `"open": false` to show the grey "Not taking new projects right now" version, change `"text"` / `"closedText"` to reword it, or delete the `availability` block to hide it.
+
+## Opening animation
+
+On the first visit of each browser session a Roblox-style 2x2 brick (pure CSS 3D) goes wireframe, clay, chrome while a counter runs through Blockout, Model, Texture and Render, then the curtain lifts. About 3 seconds in total, and a click or Esc skips it.
+
+- It is skipped for reloads in the same session, links with a `#section`, and visitors who prefer reduced motion.
+- Add `?intro` to the address to watch it again, or `?nointro` to skip it.
+- Turn it off for everyone: set `"introAnimation": false` in `content/site.json`.
+- Code: markup in `scripts/build.mjs` (`introHtml`), behaviour in `src/app.js` (section "intro"), styles at the end of `src/styles.css`.
