@@ -93,10 +93,8 @@ const catHtml = shelfCats.map((c, ci) => {
     : '<li class="rempty"><div><b>No creations yet.</b><br>New projects will appear here soon.</div></li>';
   const more = list.length > VISIBLE
     ? `<div class="more"><button type="button" class="viewall" aria-expanded="false">View all (${list.length})</button></div>` : '';
-  const others = c.id === 'all' ? [] : realCats.filter((o) => o.id !== c.id);
-  const moreCats = others.length
-    ? `<nav class="mc-row" aria-label="Other categories"><span class="mc-l">More categories</span>${others.map((o) => `<button type="button" class="mc" data-cat="${o.id}">${esc(o.name)}<i>${catCount.get(o.id)}</i>${arrow('M5 12h14M13 6l6 6-6 6')}</button>`).join('')}</nav>` : '';
-  return `<div class="cat" data-cat="${c.id}" data-n="${list.length}" data-vis="${VISIBLE}"${ci !== firstShown ? ' hidden' : ''}><div class="gw"><ul class="row">${lis}</ul></div>${more}${moreCats}</div>`;
+  const end = c.id !== 'all' && realCats.length > 1 ? '<div class="cat-end" aria-hidden="true"></div>' : '';   // thin divider under each category's grid
+  return `<div class="cat" data-cat="${c.id}" data-n="${list.length}" data-vis="${VISIBLE}"${ci !== firstShown ? ' hidden' : ''}><div class="gw"><ul class="row">${lis}</ul></div>${more}${end}</div>`;
 }).join('');
 const tabsHtml = shelfCats.map((c, ci) => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${ci === firstShown}">${esc(c.name)}<span class="n">${catCount.get(c.id)}</span></button>`).join('');
 
