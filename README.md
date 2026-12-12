@@ -77,8 +77,9 @@ The "Available for work" pill (top of the page and above "Let's connect") is con
 
 ## Opening animation
 
-On the first visit of each browser session a Roblox-style 2x2 brick (pure CSS 3D) goes wireframe, clay, chrome while a counter runs through Blockout, Model, Texture and Render, then the curtain lifts. About 3 seconds in total, and a click or Esc skips it.
+On the first visit of each browser session the name rises in big type while four of your pieces cross-fade behind it, then the curtain lifts onto the hero. About 3 seconds in total, and a click or Esc skips it.
 
+- Pick the pieces in `content/site.json` → `"introImages"` (paths as in `source-images`, e.g. `"clothes/01-igris.jpg"`). Leave it empty to use the first piece of each category.
 - It is skipped for reloads in the same session, links with a `#section`, and visitors who prefer reduced motion.
 - Add `?intro` to the address to watch it again, or `?nointro` to skip it.
 - Turn it off for everyone: set `"introAnimation": false` in `content/site.json`.

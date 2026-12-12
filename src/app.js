@@ -35,18 +35,20 @@ tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t)
 
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.wc');if(c&&!e.target.closest('.thumb')){const t=c.querySelector('.thumb');if(t)t.click()}});
 
-/* intro: the brick goes blockout > model > texture > render, then the curtain lifts (first visit of a session; click or Esc skips) */
+/* intro: pieces cross-fade behind the name, then the curtain lifts (first visit of a session; click or Esc skips) */
 {const I=$('#intro');
  if(I&&root.classList.contains('intro')){
   try{sessionStorage.setItem('kt_i','1')}catch{}
-  const st=['Blockout','Model','Texture','Render'],L=$('.in-step',I),P=$('.in-pct',I),B=$('.in-bar span',I),D=2000;let t0=0,s=-1,end=0,raf=0;
+  const fr=$$('.in-f',I),N=fr.length,S=500;let end=0,i=-1,tm=0;
   const esc=e=>{if(e.key==='Escape')done()};
-  function done(){if(end)return;end=1;cancelAnimationFrame(raf);removeEventListener('keydown',esc);I.classList.add('out');root.classList.add('ih');setTimeout(()=>{root.classList.remove('intro');I.remove()},1000)}
-  const step=n=>{if(n===s)return;s=n;I.dataset.s=n;L.textContent=st[n]};
-  const tick=now=>{if(end)return;if(!t0)t0=now;const k=Math.min(1,(now-t0)/D),e=.5-Math.cos(Math.PI*k)/2;step(Math.min(3,Math.floor(k*4)));P.textContent=Math.round(e*100)+'%';B.style.transform='scaleX('+e+')';if(k<1)raf=requestAnimationFrame(tick);else setTimeout(done,350)};
-  step(0);raf=requestAnimationFrame(tick);
+  function done(){if(end)return;end=1;clearTimeout(tm);removeEventListener('keydown',esc);I.classList.add('out');root.classList.add('ih');setTimeout(()=>{root.classList.remove('intro');I.remove()},1000)}
+  const show=n=>fr.forEach((f,k)=>{f.classList.toggle('on',k===n);if(k===n)f.classList.add('seen')});
+  const next=()=>{if(end)return;i++;if(i>=N){tm=setTimeout(done,300);return}show(i);tm=setTimeout(next,S)};
+  if(N){const ims=fr.map(f=>$('img',f)).filter(Boolean);
+    Promise.race([Promise.all(ims.map(m=>m.decode?m.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,900))]).then(()=>{if(!end)next()})}
+  else tm=setTimeout(done,1700);
   I.addEventListener('pointerdown',done);addEventListener('keydown',esc);
-  setTimeout(done,4500);
+  setTimeout(done,5000);
  }else if(I)I.remove()}
 
 /* menu */

@@ -98,13 +98,22 @@ const catHtml = shelfCats.map((c, ci) => {
 }).join('');
 const tabsHtml = shelfCats.map((c, ci) => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${ci === firstShown}">${esc(c.name)}<span class="n">${catCount.get(c.id)}</span></button>`).join('');
 
-/* intro: a Roblox-style 2x2 brick (CSS 3D, 6 faces + 4 octagonal studs) that goes wireframe -> clay -> chrome; only shown when the head script adds html.intro */
+/* intro: the name rises in big type while a few of the pieces cross-fade behind it, then the curtain lifts. Only shown when the head script adds html.intro.
+   Pieces: content/site.json "introImages" (paths as in source-images, e.g. "clothes/01-igris.jpg"); empty = the first piece of each category. */
 const introOn = site.introAnimation !== false;   // content/site.json: "introAnimation": false turns the opening animation off
 const introHtml = !introOn ? '' : (() => {
-  const sp = (c, st = '') => `<span class="${c}"${st ? ` style="${st}"` : ''}></span>`;
-  const quads = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => sp('q m', `--a:${a}`)).join('');
-  const stud = (x, z) => `<span class="st" style="--x:${x};--z:${z}">${quads}${sp('d m')}</span>`;
-  return `<div id="intro" aria-hidden="true"><div class="in-c"><div class="in-scene">${sp('in-floor')}${sp('in-shadow')}<div class="in-tilt"><div class="in-spin">${['fr', 'bk', 'lf', 'rt', 'tp', 'bt'].map((f) => sp(`f m ${f}`)).join('')}${stud(-0.5, -0.5)}${stud(0.5, -0.5)}${stud(-0.5, 0.5)}${stud(0.5, 0.5)}</div></div></div><p class="in-word">${esc(site.name)}</p><p class="in-tag">${esc(site.tagline)}</p></div><div class="in-hud"><span class="in-step">Blockout</span><span class="in-pct">0%</span></div><div class="in-bar"><span></span></div></div>`;
+  const wanted = Array.isArray(site.introImages) && site.introImages.length ? site.introImages : gallery.map((it) => it.imgs[0] && it.imgs[0].rel);
+  const seen = new Set();
+  const pics = [];
+  const byCat = new Set();
+  for (const rel of wanted) {
+    if (!rel || seen.has(rel) || !manifest[rel]) continue;
+    if (!(Array.isArray(site.introImages) && site.introImages.length)) { const it = gallery.find((g) => g.imgs[0] && g.imgs[0].rel === rel); if (it && byCat.has(it.category)) continue; if (it) byCat.add(it.category); }
+    seen.add(rel); pics.push(rel);
+    if (pics.length === 4) break;
+  }
+  const reel = pics.map((rel) => `<div class="in-f">${picture(rel, { sizes: '70vw', alt: '' })}</div>`).join('');
+  return `<div id="intro" aria-hidden="true"><div class="in-reel">${reel}</div><div class="in-shade"></div><div class="in-c"><p class="in-word"><span>${esc(site.name)}</span></p><p class="in-tag">${esc(site.tagline)}</p></div></div>`;
 })();
 
 const recentLi = (it, hidden) => { const p = parseDate(it.date); return `<li${hidden ? ' aria-hidden="true" data-clone inert' : ''}><button type="button" class="thumb" data-i="${idxR.get(it)}"${hidden ? ' tabindex="-1"' : ''} aria-label="View ${esc(it.title || 'artwork')}, ${esc(it.dt)}">${picture(it.imgs[0].rel, { sizes: '200px', alt: hidden ? '' : altOf(it) })}</button><p class="cap"><span>${esc(it.title || '')}</span><time class="rel" datetime="${esc(it.date)}" data-t="${p.t}" data-p="${p.prec}" title="${esc(it.dt)}">${esc(it.dt)}</time></p></li>`; };
