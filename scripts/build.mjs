@@ -158,7 +158,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(site.title)}</title>
 <meta name="description" content="${esc(site.description)}">
-<meta name="theme-color" content="#050506">
+<meta name="theme-color" content="#030304">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=localStorage.getItem('kt-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;document.documentElement.classList.add('js')</script>
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
