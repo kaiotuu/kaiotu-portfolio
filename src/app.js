@@ -29,7 +29,8 @@ tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t)
   const onS=()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')'};
   addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(onS)},{passive:true});onS();
   if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches){
-    document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.thumb,.x a.card,.stats li,.ev ul');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}},{passive:true});
+    let pe=null,pr=0;
+    document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;pe=e;if(!pr)pr=requestAnimationFrame(()=>{pr=0;const e=pe,c=e.target.closest&&e.target.closest('.thumb,.x a.card,.stats li,.ev ul');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}})},{passive:true});
   }
 }
 

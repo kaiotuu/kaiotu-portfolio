@@ -1,11 +1,13 @@
 // node scripts/optimize.mjs
-// source-images/**.(png|jpg|jpeg|webp) -> dist/img/<name>-{480,960,1600}.{avif,webp}
+// source-images/**.(png|jpg|jpeg|webp) -> dist/img/<name>.<hash>-{480,960,1600}.{avif,webp}
 // and dist/img/manifest.json (intrinsic sizes, used to prevent layout shift).
-import { readdir, mkdir, writeFile } from 'node:fs/promises';
+import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { join, parse, relative } from 'node:path';
 import sharp from 'sharp';
 
 const SRC = 'source-images', OUT = 'dist/img', WIDTHS = [480, 960, 1600, 2400];
+const ENC = 'avif55e4-webp82';   // bump when the encoder settings above change, so cached copies are replaced
 const walk = async (d) => (await Promise.all((await readdir(d, { withFileTypes: true }).catch(() => [])).map((e) =>
   e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]))).flat();
 
@@ -14,7 +16,9 @@ const manifest = {};
 for (const f of files) {
   const rel = relative(SRC, f).split('\\').join('/');
   const p = parse(rel);
-  const base = join(p.dir, p.name);
+  // the file name carries a hash of the source picture (+ encoder settings): replace a picture and its URL changes, so /img/* can be cached forever
+  const hash = createHash('sha1').update(await readFile(f)).update(ENC).digest('hex').slice(0, 8);
+  const base = join(p.dir, `${p.name}.${hash}`);
   await mkdir(join(OUT, p.dir), { recursive: true });
   const meta = await sharp(f).metadata();
   const widths = WIDTHS.filter((w) => w < meta.width);

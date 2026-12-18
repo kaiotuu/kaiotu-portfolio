@@ -74,3 +74,9 @@ Tests: `npm run analytics:test` (collector, login, lockout, stats and reset agai
 
 ## Availability badge
 The "Available for work" pill (top of the page and above "Let's connect") is controlled in `content/site.json` → `availability`. Set `"open": false` to show the grey "Not taking new projects right now" version, change `"text"` / `"closedText"` to reword it, or delete the `availability` block to hide it.
+
+## Speed and caching
+
+- **Pictures** are written as `dist/img/<name>.<hash>-<width>.{avif,webp}`. The hash comes from the source picture, so replacing a picture changes its URL; that is what allows `static/_headers` to tell browsers and Cloudflare to keep `/img/*` for a year. Changing the encoder settings in `scripts/optimize.mjs`? Bump `ENC` there so cached copies are replaced.
+- **Sizes**: each Work tile asks the browser for the width its crop needs (`tileSizes` in `scripts/build.mjs`), so most desktop screens reuse the small files the hero wall already downloaded.
+- The hero wall loads AVIF at low priority; the HTML is never cached beyond revalidation, so a deploy shows up straight away.

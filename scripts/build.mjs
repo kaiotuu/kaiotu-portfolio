@@ -74,7 +74,8 @@ const all = [...gallery, ...recent];          // index in this list = data-i in 
 const idxG = new Map(gallery.map((it, i) => [it, i]));
 const idxR = new Map(recent.map((it, i) => [it, gallery.length + i]));
 
-const thumbSizes = '(min-width:1200px) 45vw, (min-width:701px) 60vw, 100vw';   // tiles are square crops of wide renders, so ask for more pixels than the tile's width
+// Work tiles are 4:3 crops (cover) of renders of any shape: the picture is as wide as tile width x max(1, aspect x 3/4), so ask the browser for exactly that
+const tileSizes = (rel) => { const m = manifest[rel]; const k = m ? Math.max(1, (m.w / m.h) * 0.75) : 1.5; const v = (n) => Math.min(100, Math.round(n * k)); return `(min-width:1100px) ${v(21)}vw, (min-width:701px) ${v(29)}vw, ${v(45)}vw`; };   // tiles are square crops of wide renders, so ask for more pixels than the tile's width
 const altOf = (it) => it.alt || it.title || '3D artwork by kaiotu';
 const arrow = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const VISIBLE = 12; // tiles shown in full (divisible by the 6/4/2 columns, so rows stay complete); more than this shows a faded peek of the next row and "View all"
@@ -89,7 +90,7 @@ const realCats = shelfCats.filter((c) => c.id !== 'all' && catCount.get(c.id) > 
 const catHtml = shelfCats.map((c, ci) => {
   const list = c.id === 'all' ? gallery : gallery.filter((i) => i.category === c.id);
   const lis = list.length
-    ? list.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxG.get(it)}" aria-label="View ${esc(it.title || 'artwork')}${it.imgs.length > 1 ? ` (${it.imgs.length} images)` : ''}">${picture(it.imgs[0].rel, { sizes: thumbSizes, alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3><p class="wk">${esc(catName.get(it.category) || '')}</p>${it.description ? `<p class="wd">${esc(it.description)}</p>` : ''}</div></article></li>`).join('')
+    ? list.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxG.get(it)}" aria-label="View ${esc(it.title || 'artwork')}${it.imgs.length > 1 ? ` (${it.imgs.length} images)` : ''}">${picture(it.imgs[0].rel, { sizes: tileSizes(it.imgs[0].rel), alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3><p class="wk">${esc(catName.get(it.category) || '')}</p>${it.description ? `<p class="wd">${esc(it.description)}</p>` : ''}</div></article></li>`).join('')
     : '<li class="rempty"><div><b>No creations yet.</b><br>New projects will appear here soon.</div></li>';
   const more = list.length > VISIBLE
     ? `<div class="more"><button type="button" class="viewall" aria-expanded="false">View all (${list.length})</button></div>` : '';
@@ -131,7 +132,7 @@ const styleList = site.styles.filter((x) => !/^and /i.test(x));
 const stats = [[10, '+', 'Experiences'], [visB[0], visB[1], 'Total visits'], [gallery.length, '', 'Pieces'], [5, '+', 'Styles']];
 const statsHtml = stats.map(([n, u, l]) => `<li><b class="num" data-n="${n}" data-u="${u}">${n}${u}</b><span>${esc(l)}</span></li>`).join('');
 const mq = [...styleList, ...site.skills.map((x) => (typeof x === 'string' ? x : x.title))].map((x) => `<span>${esc(x)}</span>`).join('');
-const wallImgs = gallery.slice(0, 18).map((it) => { const m = manifest[it.imgs[0].rel]; return m ? `<img src="img/${m.base}-${Math.min(...m.widths)}.webp" alt="" width="480" height="300" decoding="async">` : ''; }).filter(Boolean);
+const wallImgs = gallery.slice(0, 18).map((it) => { const m = manifest[it.imgs[0].rel]; if (!m) return ''; const u = `img/${m.base}-${Math.min(...m.widths)}`; return `<picture><source type="image/avif" srcset="${u}.avif"><img src="${u}.webp" alt="" width="480" height="300" decoding="async" fetchpriority="low"></picture>`; }).filter(Boolean);
 const wallRows = [0, 1, 2].map((r) => wallImgs.filter((_, i) => i % 3 === r)).filter((x) => x.length).map((row, r) => `<div class="wr ${r % 2 ? 'rev' : ''}"><div class="wt">${row.join('')}${row.join('')}</div></div>`);
 const wall = wallRows.join('');
 const tg = esc(site.tagline), amp = tg.indexOf('&amp;');
