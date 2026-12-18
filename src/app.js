@@ -35,22 +35,6 @@ tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t)
 
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.wc');if(c&&!e.target.closest('.thumb')){const t=c.querySelector('.thumb');if(t)t.click()}});
 
-/* intro: pieces cross-fade behind the name, then the curtain lifts (first visit of a session; click or Esc skips) */
-{const I=$('#intro');
- if(I&&root.classList.contains('intro')){
-  try{sessionStorage.setItem('kt_i','1')}catch{}
-  const fr=$$('.in-f',I),N=fr.length,S=500;let end=0,i=-1,tm=0;
-  const esc=e=>{if(e.key==='Escape')done()};
-  function done(){if(end)return;end=1;clearTimeout(tm);removeEventListener('keydown',esc);I.classList.add('out');root.classList.add('ih');setTimeout(()=>{root.classList.remove('intro');I.remove()},1000)}
-  const show=n=>fr.forEach((f,k)=>{f.classList.toggle('on',k===n);if(k===n)f.classList.add('seen')});
-  const next=()=>{if(end)return;i++;if(i>=N){tm=setTimeout(done,300);return}show(i);tm=setTimeout(next,S)};
-  if(N){const ims=fr.map(f=>$('img',f)).filter(Boolean);
-    Promise.race([Promise.all(ims.map(m=>m.decode?m.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,900))]).then(()=>{if(!end)next()})}
-  else tm=setTimeout(done,1700);
-  I.addEventListener('pointerdown',done);addEventListener('keydown',esc);
-  setTimeout(done,5000);
- }else if(I)I.remove()}
-
 /* menu */
 const menu=$('#menu'),scrim=$('#scrim'),burger=$('#burger');
 const setMenu=(o,focus=true)=>{menu.classList.toggle('open',o);scrim.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);

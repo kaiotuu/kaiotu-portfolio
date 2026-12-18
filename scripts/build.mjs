@@ -98,24 +98,6 @@ const catHtml = shelfCats.map((c, ci) => {
 }).join('');
 const tabsHtml = shelfCats.map((c, ci) => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${ci === firstShown}">${esc(c.name)}<span class="n">${catCount.get(c.id)}</span></button>`).join('');
 
-/* intro: the name rises in big type while a few of the pieces cross-fade behind it, then the curtain lifts. Only shown when the head script adds html.intro.
-   Pieces: content/site.json "introImages" (paths as in source-images, e.g. "clothes/01-igris.jpg"); empty = the first piece of each category. */
-const introOn = site.introAnimation !== false;   // content/site.json: "introAnimation": false turns the opening animation off
-const introHtml = !introOn ? '' : (() => {
-  const wanted = Array.isArray(site.introImages) && site.introImages.length ? site.introImages : gallery.map((it) => it.imgs[0] && it.imgs[0].rel);
-  const seen = new Set();
-  const pics = [];
-  const byCat = new Set();
-  for (const rel of wanted) {
-    if (!rel || seen.has(rel) || !manifest[rel]) continue;
-    if (!(Array.isArray(site.introImages) && site.introImages.length)) { const it = gallery.find((g) => g.imgs[0] && g.imgs[0].rel === rel); if (it && byCat.has(it.category)) continue; if (it) byCat.add(it.category); }
-    seen.add(rel); pics.push(rel);
-    if (pics.length === 4) break;
-  }
-  const reel = pics.map((rel) => `<div class="in-f">${picture(rel, { sizes: '70vw', alt: '' })}</div>`).join('');
-  return `<div id="intro" aria-hidden="true"><div class="in-reel">${reel}</div><div class="in-shade"></div><div class="in-c"><p class="in-word"><span>${esc(site.name)}</span></p><p class="in-tag">${esc(site.tagline)}</p></div></div>`;
-})();
-
 const recentLi = (it, hidden) => { const p = parseDate(it.date); return `<li${hidden ? ' aria-hidden="true" data-clone inert' : ''}><button type="button" class="thumb" data-i="${idxR.get(it)}"${hidden ? ' tabindex="-1"' : ''} aria-label="View ${esc(it.title || 'artwork')}, ${esc(it.dt)}">${picture(it.imgs[0].rel, { sizes: '200px', alt: hidden ? '' : altOf(it) })}</button><p class="cap"><span>${esc(it.title || '')}</span><time class="rel" datetime="${esc(it.date)}" data-t="${p.t}" data-p="${p.prec}" title="${esc(it.dt)}">${esc(it.dt)}</time></p></li>`; };
 const recentHtml = recent.length
   ? `<div class="stripwrap"><div class="strip" id="strip" tabindex="0" role="region" aria-label="Recent work, scrolls sideways"><ul>${recent.map((it) => recentLi(it, false)).join('')}</ul></div></div>`
@@ -181,7 +163,7 @@ const html = `<!doctype html>
 <meta name="description" content="${esc(site.description)}">
 <meta name="theme-color" content="#030304">
 <meta name="color-scheme" content="dark light">
-<script>try{var t=localStorage.getItem('kt-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;document.documentElement.classList.add('js');${introOn ? "try{var q=location.search;if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!location.hash&&!/[?&]nointro/.test(q)&&(/[?&]intro/.test(q)||!sessionStorage.getItem('kt_i')))document.documentElement.classList.add('intro')}catch(e){}" : ''}</script>
+<script>try{var t=localStorage.getItem('kt-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;document.documentElement.classList.add('js')</script>
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 ${origin ? `<link rel="canonical" href="${origin}/">` : '<!-- canonical: set "url" in content/site.json once the domain is known -->'}
@@ -195,7 +177,6 @@ ${ogImg ? `<meta property="og:image" content="${ogImg}"><meta name="twitter:card
 <body>
 <a class="skip" href="#work">Skip to work</a>
 <div class="aurora" aria-hidden="true"></div><div class="prog" aria-hidden="true"></div>
-${introHtml}
 <header class="hdr"><div class="wrap">
 <a class="logo" href="#home" aria-label="kaiotu, home">${esc(site.name)}</a>
 <nav class="hn" aria-label="Sections"><a href="#work">Work</a><a href="#recent">Recent</a><a href="#contributions">Contributions</a><a href="#about">About</a></nav>
