@@ -121,7 +121,7 @@ const dHandle = c.discord.handle || c.discord, dUrl = c.discord.url || '', dApp 
 const dAttr = dApp ? ` data-app="${esc(dApp)}"` : '';
 const contactRows = `<li><span>Twitter / X</span><a href="${esc(c.x.url)}" target="_blank" rel="noopener me">${esc(c.x.handle)}</a><span></span></li><li><span>Discord</span><span class="dv">${esc(dHandle)}</span><button type="button" class="copy" data-copy="${esc(dHandle)}" aria-label="Copy Discord username ${esc(dHandle)}">Copy</button></li><li><span>Email</span><a href="mailto:${esc(c.email)}">${esc(c.email)}</a><span></span></li>`;
 const photo = site.photo && manifest[site.photo]
-  ? picture(site.photo, { sizes: '(min-width:761px) 40vw, 420px', alt: site.photoAlt, eager: true })
+  ? picture(site.photo, { sizes: '(min-width:761px) 40vw, 420px', alt: site.photoAlt })
   : `<div class="ph">Placeholder<br>Your portrait goes here<br><small>set "photo" in content/site.json</small></div>`;
 const eventsHtml = site.events.map((e) => `<li><h4>${esc(e.name)}</h4><span class="y">${esc(e.year)}</span><span class="s">${esc(e.status)}</span></li>`).join('');
 const av = site.availability || {};

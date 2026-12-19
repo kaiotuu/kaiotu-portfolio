@@ -466,3 +466,8 @@ footer .big{background:none;color:var(--fg);font-weight:700;letter-spacing:-.055
 footer .big .dim{color:#5c5c69}
 :root:not([data-theme=dark]) footer .big .dim{color:var(--mute)}
 .about .t p+p{max-width:none}
+/* hero portrait (right column on wide screens; hidden on phones/tablets) */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(32px,4vw,64px);align-items:center}
+.portrait{aspect-ratio:1/1;width:100%;max-width:440px;justify-self:end;border-radius:10px;border:1px solid var(--line);background:var(--card-base)}
+.portrait img{object-position:50% 50%}
+@media(max-width:820px){.hero-grid{grid-template-columns:minmax(0,1fr)}.portrait{display:none}}
