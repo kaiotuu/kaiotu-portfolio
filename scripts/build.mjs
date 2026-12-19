@@ -90,7 +90,7 @@ const realCats = shelfCats.filter((c) => c.id !== 'all' && catCount.get(c.id) > 
 const catHtml = shelfCats.map((c, ci) => {
   const list = c.id === 'all' ? gallery : gallery.filter((i) => i.category === c.id);
   const lis = list.length
-    ? list.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxG.get(it)}" aria-label="View ${esc(it.title || 'artwork')}${it.imgs.length > 1 ? ` (${it.imgs.length} images)` : ''}">${picture(it.imgs[0].rel, { sizes: tileSizes(it.imgs[0].rel), alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3><p class="wk">${esc(catName.get(it.category) || '')}</p>${it.description ? `<p class="wd">${esc(it.description)}</p>` : ''}</div></article></li>`).join('')
+    ? list.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxG.get(it)}" aria-label="View ${esc(it.title || 'artwork')}${it.imgs.length > 1 ? ` (${it.imgs.length} images)` : ''}">${picture(it.imgs[0].rel, { sizes: tileSizes(it.imgs[0].rel), alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3>${it.description ? `<p class="wd">${esc(it.description)}</p>` : ''}</div></article></li>`).join('')
     : '<li class="rempty"><div><b>No creations yet.</b><br>New projects will appear here soon.</div></li>';
   const more = list.length > VISIBLE
     ? `<div class="more"><button type="button" class="viewall" aria-expanded="false">View all (${list.length})</button></div>` : '';
@@ -129,12 +129,9 @@ const avail = (w) => av.text ? `<p class="avail ${av.open === false ? "off" : "o
 const vis = cache.items.filter((e) => e.resolved).reduce((a, e) => a + (e.visits || 0), 0);
 const visB = vis >= 1e9 ? [Math.floor(vis / 1e8) / 10, 'B+'] : [Math.floor(vis / 1e5) / 10, 'M+'];
 const styleList = site.styles.filter((x) => !/^and /i.test(x));
-const stats = [[10, '+', 'Experiences'], [visB[0], visB[1], 'Total visits'], [gallery.length, '', 'Pieces'], [5, '+', 'Styles']];
+const stats = [[20, '+', 'Experiences'], [visB[0], visB[1], 'Total visits'], [gallery.length, '', 'Pieces'], [5, '+', 'Styles']];
 const statsHtml = stats.map(([n, u, l]) => `<li><b class="num" data-n="${n}" data-u="${u}">${n}${u}</b><span>${esc(l)}</span></li>`).join('');
 const mq = [...styleList, ...site.skills.map((x) => (typeof x === 'string' ? x : x.title))].map((x) => `<span>${esc(x)}</span>`).join('');
-const wallImgs = gallery.slice(0, 18).map((it) => { const m = manifest[it.imgs[0].rel]; if (!m) return ''; const u = `img/${m.base}-${Math.min(...m.widths)}`; return `<picture><source type="image/avif" srcset="${u}.avif"><img src="${u}.webp" alt="" width="480" height="300" decoding="async" fetchpriority="low"></picture>`; }).filter(Boolean);
-const wallRows = [0, 1, 2].map((r) => wallImgs.filter((_, i) => i % 3 === r)).filter((x) => x.length).map((row, r) => `<div class="wr ${r % 2 ? 'rev' : ''}"><div class="wt">${row.join('')}${row.join('')}</div></div>`);
-const wall = wallRows.join('');
 const tg = esc(site.tagline), amp = tg.indexOf('&amp;');
 const leadHtml = amp > 0 ? `${tg.slice(0, amp + 5)}<br><span class="bl">${tg.slice(amp + 5).trim()}</span>` : tg;
 const hero = site.photo && manifest[site.photo] ? `<div class="portrait">${photo}</div>` : '';
@@ -202,7 +199,7 @@ ${ogImg ? `<meta property="og:image" content="${ogImg}"><meta name="twitter:card
 </aside>
 
 <main>
-<section id="home" class="hero"><div class="wall" aria-hidden="true">${wall}</div><div class="wrap hero-grid">
+<section id="home" class="hero"><div class="wrap hero-grid">
 <div class="hero-t">
 ${avail("top")}
 <h1>${esc(site.name)}</h1>
@@ -230,6 +227,7 @@ ${recentHtml}
 <section id="contributions" class="alt"><div class="wrap">
 <div class="sec-head"><span class="eyebrow">Experiences</span><h2>Contributions</h2><p class="sub2">Roblox experiences I\u2019ve contributed to.</p></div>
 <ul class="xgrid">${xHtml}</ul>
+<p class="xend"><span>${esc(site.moreExperiences || 'And much more')}</span></p>
 </div></section>
 
 <section id="about"><div class="wrap">
