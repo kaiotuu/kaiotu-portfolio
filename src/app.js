@@ -5,7 +5,7 @@ let T=()=>{}; // analytics hook (replaced at the bottom when analytics is on)
 
 /* theme: initial value is set by an inline <head> script (no flash) */
 const tb=$('#theme'),tc=$('meta[name=theme-color]');
-const applyTheme=t=>{root.dataset.theme=t;tb.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');tc.content=t==='dark'?'#030304':'#f6f6f8'};
+const applyTheme=t=>{root.dataset.theme=t;tb.setAttribute('aria-label',t==='dark'?'Switch to light theme':'Switch to dark theme');tc.content=t==='dark'?'#010102':'#f6f6f8'};
 applyTheme(root.dataset.theme||'dark');
 tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t);try{localStorage.setItem('kt-theme',t)}catch{}};
 
@@ -25,9 +25,6 @@ tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t)
   const hd=$('.hdr');addEventListener('scroll',()=>hd.classList.toggle('sc',scrollY>8),{passive:true});
   {const links=$$('.hn a'),secs=links.map(a=>$(a.getAttribute('href'))).filter(Boolean);
    if('IntersectionObserver'in window&&secs.length){const so=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id))}),{rootMargin:'-45% 0px -50% 0px'});secs.forEach(e=>so.observe(e))}}
-  const bar=$('.prog');let tk=0;
-  const onS=()=>{tk=0;const h=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')'};
-  addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(onS)},{passive:true});onS();
   if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches){
     let pe=null,pr=0;
     document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;pe=e;if(!pr)pr=requestAnimationFrame(()=>{pr=0;const e=pe,c=e.target.closest&&e.target.closest('.thumb,.x a.card,.stats li,.ev ul');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}})},{passive:true});

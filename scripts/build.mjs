@@ -162,7 +162,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(site.title)}</title>
 <meta name="description" content="${esc(site.description)}">
-<meta name="theme-color" content="#030304">
+<meta name="theme-color" content="#010102">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=localStorage.getItem('kt-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.dataset.theme=t;document.documentElement.classList.add('js')</script>
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -177,13 +177,13 @@ ${ogImg ? `<meta property="og:image" content="${ogImg}"><meta name="twitter:card
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
-<div class="aurora" aria-hidden="true"></div><div class="prog" aria-hidden="true"></div>
+
 <header class="hdr"><div class="wrap">
 <a class="logo" href="#home" aria-label="kaiotu, home">${esc(site.name)}</a>
 <nav class="hn" aria-label="Sections"><a href="#work">Work</a><a href="#recent">Recent</a><a href="#contributions">Contributions</a><a href="#about">About</a></nav>
 <div class="r">
 <button type="button" class="ibtn" id="theme" aria-label="Switch theme"><span class="sun">${ico('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')}</span><span class="moon">${ico('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>')}</span></button>
-<button type="button" class="ibtn" id="contact-btn" aria-label="Contact" aria-expanded="false" aria-controls="cpanel">${ico('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/>')}<span class="ct">Let\u2019s connect <i>\u2197</i></span></button>
+<button type="button" class="ibtn" id="contact-btn" aria-label="Contact" aria-expanded="false" aria-controls="cpanel">${ico('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/>')}<span class="ct">Inquire</span></button>
 <button type="button" class="ibtn burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span><i></i><i></i></span></button>
 </div>
 </div></header>
@@ -249,8 +249,8 @@ ${recentHtml}
 
 <footer id="contact" class="alt"><div class="wrap">
 ${avail("foot")}
-<p class="big">${esc(site.closing).replace(/(Let(?:'|&#39;|\u2019)s connect\.?)/, '<span class="bl">$1</span>')}</p>
-<div class="actions">${dUrl ? `<a class="btn" href="${esc(dUrl)}" target="_blank" rel="noopener"${dAttr}>Let\u2019s connect <i>\u2197</i></a>` : `<button type="button" class="btn copy" data-copy="${esc(dHandle)}" data-done="Copied ${esc(dHandle)}">Let\u2019s connect</button>`}</div>
+<p class="big">${esc(site.closing).replace(/^(.*?[.!?])\s+(.+)$/, '<span>$1</span> <span class="dim">$2</span>')}</p>
+<div class="actions">${dUrl ? `<a class="btn" href="${esc(dUrl)}" target="_blank" rel="noopener"${dAttr}>Inquire <i>\u2197</i></a>` : `<button type="button" class="btn copy" data-copy="${esc(dHandle)}" data-done="Copied ${esc(dHandle)}">Inquire</button>`}</div>
 <ul class="icons" aria-label="Contact links"><li><a href="${esc(c.x.url)}" target="_blank" rel="noopener me" aria-label="X ${esc(c.x.handle)}">${svgX}</a></li><li>${dUrl ? `<a href="${esc(dUrl)}" target="_blank" rel="noopener"${dAttr} aria-label="Discord ${esc(dHandle)}">${svgDc}</a>` : `<button type="button" class="copy" data-copy="${esc(dHandle)}" aria-label="Copy Discord username ${esc(dHandle)}">${svgDc}</button>`}</li><li><a href="mailto:${esc(c.email)}" aria-label="Email ${esc(c.email)}">${svgMail}</a></li></ul>
 <p class="fine">© ${year} ${esc(site.name)}</p>
 </div></footer>
