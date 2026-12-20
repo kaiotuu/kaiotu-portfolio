@@ -15,8 +15,11 @@ tb.onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';applyTheme(t)
   const rvSel='.hero-t>*,.portrait,.stats li,.sec-head,.xgrid>li,.about>*,.ev,footer .wrap>*';
   const els=$$(rvSel);
   els.forEach((e,i)=>{e.classList.add('rv');e.style.setProperty('--d',(i%6)*70+'ms')});
-  const count=e=>{const n=parseFloat(e.dataset.n),u=e.dataset.u||'',dec=String(e.dataset.n).includes('.')?1:0;if(calm){return}
-    const t0=performance.now(),D=1400;const f=t=>{const k=Math.min(1,(t-t0)/D),v=n*(1-Math.pow(1-k,4));e.textContent=v.toFixed(dec)+u;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+  /* hero: title lines go first (CSS), everything else follows in a calm sequence */
+  if(!calm){const seq={'.avail':0,'.intro':480,'.styles':540,'.actions':600,'.stats':720};for(const k in seq){const e=$('.hero-t '+k);e&&e.style.setProperty('--d',seq[k]+'ms')}
+    $$('.hero .stats li').forEach((e,i)=>e.style.setProperty('--d',(760+i*90)+'ms'));const pt=$('.portrait');pt&&pt.style.setProperty('--d','420ms')}
+  const count=e=>{const n=parseFloat(e.dataset.n),u=e.dataset.u||'',dec=String(e.dataset.n).includes('.')?1:0;if(calm||e._c){return}e._c=1;
+    const hr=!!e.closest('.hero');if(hr)e.textContent=(0).toFixed(dec)+u;const go=()=>{const t0=performance.now(),D=1400;const f=t=>{const k=Math.min(1,(t-t0)/D),v=n*(1-Math.pow(1-k,4));e.textContent=v.toFixed(dec)+u;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};hr?setTimeout(go,800):go()};
   if('IntersectionObserver'in window&&!calm){
     const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');$$('.num',x.target).forEach(count);io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
     els.forEach(e=>io.observe(e));

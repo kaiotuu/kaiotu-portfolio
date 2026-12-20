@@ -133,7 +133,8 @@ const stats = [[20, '+', 'Experiences'], [visB[0], visB[1], 'Total visits'], [ga
 const statsHtml = stats.map(([n, u, l]) => `<li><b class="num" data-n="${n}" data-u="${u}">${n}${u}</b><span>${esc(l)}</span></li>`).join('');
 const mq = [...styleList, ...site.skills.map((x) => (typeof x === 'string' ? x : x.title))].map((x) => `<span>${esc(x)}</span>`).join('');
 const tg = esc(site.tagline), amp = tg.indexOf('&amp;');
-const leadHtml = amp > 0 ? `${tg.slice(0, amp + 5)}<br><span class="bl">${tg.slice(amp + 5).trim()}</span>` : tg;
+const ln = (t, cls) => `<span class="ln"><span${cls ? ` class="${cls}"` : ''}>${t}</span></span>`;
+const leadHtml = amp > 0 ? ln(tg.slice(0, amp + 5)) + ln(tg.slice(amp + 5).trim(), 'bl') : ln(tg);
 const hero = site.photo && manifest[site.photo] ? `<div class="portrait">${photo}</div>` : '';
 const stylesLine = site.styles.map(esc).join(' · ');
 
@@ -202,7 +203,7 @@ ${ogImg ? `<meta property="og:image" content="${ogImg}"><meta name="twitter:card
 <section id="home" class="hero"><div class="wrap hero-grid">
 <div class="hero-t">
 ${avail("top")}
-<h1>${esc(site.name)}</h1>
+<h1>${ln(esc(site.name))}</h1>
 <p class="lead">${leadHtml}</p>
 <p class="intro">${esc(site.intro)}</p>
 <p class="styles">${stylesLine}</p>
