@@ -480,3 +480,11 @@ footer .big .dim{color:#5c5c69}
 @keyframes lnup{from{transform:translateY(110%)}to{transform:none}}
 .js .hero h1.rv,.js .hero .lead.rv{opacity:1;transform:none;transition:none}
 @media(prefers-reduced-motion:reduce){.ln>span{animation:none!important}}
+/* idle loop after the entrance: a soft light passes over the subtitle, the status dot breathes */
+:root{--blb:#5c5c69;--blh:#d6d6e0}
+:root:not([data-theme=dark]){--blb:var(--mute);--blh:#0b0b0e}
+:root .hero .lead .ln>span.bl{background:linear-gradient(100deg,var(--blb) 40%,var(--blh) 50%,var(--blb) 60%) 100% 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lnup 1.05s var(--ease) .29s both,bshine 8s ease-in-out 2s infinite}
+@keyframes bshine{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+.avail.on .adot{animation:halo 3.4s ease-in-out infinite}
+@keyframes halo{0%,100%{box-shadow:0 0 0 3px rgba(52,210,123,.2)}50%{box-shadow:0 0 0 7px rgba(52,210,123,.03)}}
+@media(prefers-reduced-motion:reduce){:root .hero .lead .ln>span.bl{animation:none!important;background:none;color:var(--blb)}.avail.on .adot{animation:none!important}}
