@@ -99,20 +99,22 @@ const catHtml = shelfCats.map((c, ci) => {
 }).join('');
 const tabsHtml = shelfCats.map((c, ci) => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${ci === firstShown}">${esc(c.name)}<span class="n">${catCount.get(c.id)}</span></button>`).join('');
 
-const recentLi = (it, hidden) => { const p = parseDate(it.date); return `<li${hidden ? ' aria-hidden="true" data-clone inert' : ''}><button type="button" class="thumb" data-i="${idxR.get(it)}"${hidden ? ' tabindex="-1"' : ''} aria-label="View ${esc(it.title || 'artwork')}, ${esc(it.dt)}">${picture(it.imgs[0].rel, { sizes: '200px', alt: hidden ? '' : altOf(it) })}</button><p class="cap"><span>${esc(it.title || '')}</span><time class="rel" datetime="${esc(it.date)}" data-t="${p.t}" data-p="${p.prec}" title="${esc(it.dt)}">${esc(it.dt)}</time></p></li>`; };
+const fmtMonth = (d) => { const p = parseDate(d); return p ? new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(p.t) : ''; };
+/* Recent Work: a still row of the same tiles as Work (no auto-scroll); the date shows as "Oct 2026" */
 const recentHtml = recent.length
-  ? `<div class="stripwrap"><div class="strip" id="strip" tabindex="0" role="region" aria-label="Recent work, scrolls sideways"><ul>${recent.map((it) => recentLi(it, false)).join('')}</ul></div></div>`
-  
+  ? `<ul class="row rrow">${recent.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxR.get(it)}" aria-label="View ${esc(it.title || 'artwork')}, ${esc(fmtMonth(it.date))}">${picture(it.imgs[0].rel, { sizes: '(min-width:1100px) 20vw, (min-width:701px) 30vw, 45vw', alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3><p class="wd"><time datetime="${esc(it.date)}">${esc(fmtMonth(it.date))}</time></p></div></article></li>`).join('')}</ul>`
   : `<div class="rempty"><p><strong>No creations yet.</strong></p><p>New projects will appear here soon.</p></div>`;
 
 /* ---------- contributions (order always follows contributions.json) ---------- */
 const byId = new Map(cache.items.map((e) => [String(e.id), e]));
+/* Roblox titles carry store noise ("[UPDATE 3] …", emoji, "- Release"): show the plain game name. Same rule lives in src/app.js. */
+const cleanName = (n = '') => n.replace(/\[[^\]]*\]/g, ' ').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ').replace(/\s[-–|:]\s*(release|update\b.*|beta|new\b.*)$/i, '').replace(/\s+/g, ' ').trim() || n;
 const xHtml = contrib.experiences.map(({ id, note }) => {
   const e = byId.get(String(id));
   const ok = !!(e && e.resolved);
   const thumb = ok && e.thumb ? `<img src="${esc(e.thumb)}" width="768" height="432" alt="" loading="lazy" decoding="async">` : `<div class="ph">Thumbnail</div>`;
   const open = ok ? `<a class="card" href="${esc(e.url)}" target="_blank" rel="noopener">` : '<a class="card">';
-  return `<li class="x" data-id="${id}" data-ok="${ok ? 1 : 0}">${open}<div class="im">${thumb}</div><h3>${ok ? esc(e.name) : 'Roblox experience'}</h3><p class="vis">${ok && typeof e.visits === 'number' ? nf.format(e.visits) + ' Visits' : ''}</p><span class="go"${ok ? '' : ' hidden'}>View Experience ↗</span></a>${note ? `<p class="note">${esc(note)}</p>` : ''}</li>`;
+  return `<li class="x" data-id="${id}" data-ok="${ok ? 1 : 0}">${open}<div class="im">${thumb}</div><h3>${ok ? esc(cleanName(e.name)) : 'Roblox experience'}</h3><p class="vis">${ok && typeof e.visits === 'number' ? nf.format(e.visits) + ' Visits' : ''}</p><span class="go"${ok ? '' : ' hidden'}>View Experience ↗</span></a>${note ? `<p class="note">${esc(note)}</p>` : ''}</li>`;
 }).join('');
 
 /* ---------- misc sections ---------- */
@@ -123,7 +125,7 @@ const contactRows = `<li><span>Twitter / X</span><a href="${esc(c.x.url)}" targe
 const photo = site.photo && manifest[site.photo]
   ? picture(site.photo, { sizes: '(min-width:761px) 40vw, 420px', alt: site.photoAlt })
   : `<div class="ph">Placeholder<br>Your portrait goes here<br><small>set "photo" in content/site.json</small></div>`;
-const eventsHtml = site.events.map((e) => `<li><h4>${esc(e.name)}</h4><span class="y">${esc(e.year)}</span><span class="s">${esc(e.status)}</span></li>`).join('');
+const eventsHtml = site.events.map((e) => `<li><h4>${esc(e.name)}</h4>${e.year && !String(e.name).includes(String(e.year)) ? `<span class="y">${esc(e.year)}</span>` : ''}<span class="s">${esc(e.status)}</span></li>`).join('');
 const av = site.availability || {};
 const avail = (w) => av.text ? `<p class="avail ${av.open === false ? "off" : "on"} ${w}"><span class="adot" aria-hidden="true"></span>${esc(av.open === false ? (av.closedText || av.text) : av.text)}</p>` : "";
 const vis = cache.items.filter((e) => e.resolved).reduce((a, e) => a + (e.visits || 0), 0);
@@ -220,8 +222,8 @@ ${hero}
 ${catHtml}
 </div></section>
 
-<section id="recent" class="recent"><div class="wrap">
-<div class="sec-head"><h2>Recent Work</h2><div class="rtools" id="rtools" hidden><button type="button" class="rarrow" id="rprev" aria-label="Previous" hidden>${arrow('M15 5l-7 7 7 7')}</button><button type="button" class="rarrow" id="rnext" aria-label="Next" hidden>${arrow('M9 5l7 7-7 7')}</button><button type="button" class="pause" id="rpause" aria-pressed="false" aria-label="Pause automatic scrolling">Pause</button></div></div>
+<section id="recent"><div class="wrap">
+<div class="sec-head"><span class="eyebrow">Latest</span><h2>Recent Work</h2></div>
 ${recentHtml}
 </div></section>
 
@@ -234,24 +236,23 @@ ${recentHtml}
 <section id="about"><div class="wrap">
 <div class="sec-head"><span class="eyebrow">About</span><h2>About Me</h2></div>
 <div class="about">
-<div class="t">${site.about.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+<div class="t">${site.about.map((p) => `<p>${esc(p)}</p>`).join('')}
+<div class="ev"><h3>Events &amp; participation</h3><ul>${eventsHtml}</ul></div></div>
 <div>
 <h3>Software</h3>
 <ul class="skills tools">${(site.tools || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 <h3>Areas of work</h3>
 <ul class="skills">${site.skills.map((x) => `<li>${esc(typeof x === 'string' ? x : x.title)}</li>`).join('')}</ul>
-<div class="ev"><h3>Events &amp; participation</h3><ul>${eventsHtml}</ul></div>
 </div>
 </div>
 </div></section>
 </main>
 
 <footer id="contact" class="alt"><div class="wrap">
-${avail("foot")}
 <p class="big">${esc(site.closing).replace(/^(.*?[.!?])\s+(.+)$/, '<span>$1</span> <span class="dim">$2</span>')}</p>
-<div class="actions">${dUrl ? `<a class="btn" href="${esc(dUrl)}" target="_blank" rel="noopener"${dAttr}>Inquire <i>\u2197</i></a>` : `<button type="button" class="btn copy" data-copy="${esc(dHandle)}" data-done="Copied ${esc(dHandle)}">Inquire</button>`}</div>
+<div class="actions"><button type="button" class="btn" data-open-contact>Inquire</button></div>
 <ul class="icons" aria-label="Contact links"><li><a href="${esc(c.x.url)}" target="_blank" rel="noopener me" aria-label="X ${esc(c.x.handle)}">${svgX}</a></li><li>${dUrl ? `<a href="${esc(dUrl)}" target="_blank" rel="noopener"${dAttr} aria-label="Discord ${esc(dHandle)}">${svgDc}</a>` : `<button type="button" class="copy" data-copy="${esc(dHandle)}" aria-label="Copy Discord username ${esc(dHandle)}">${svgDc}</button>`}</li><li><a href="mailto:${esc(c.email)}" aria-label="Email ${esc(c.email)}">${svgMail}</a></li></ul>
-<p class="fine">© ${year} ${esc(site.name)}</p>
+<p class="fine"><span>© ${year} ${esc(site.name)}</span><a href="#home">Back to top \u2191</a></p>
 </div></footer>
 
 <dialog id="viewer" aria-label="Image viewer"><div class="v">

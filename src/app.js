@@ -103,12 +103,12 @@ render();
 /* viewer: full-size images are only created when a piece is opened */
 const dlg=$('#viewer'),vimg=$('#v-img'),vcount=$('#v-count'),vmeta=$('#v-meta'),prev=$('#v-prev'),next=$('#v-next');
 let seq=[],pos=0,opener=null,vT0=0;
-const show=()=>{resetZoom();const{it,k}=seq[pos],w=it.imgs[k];vimg.src=w.src;vimg.alt=w.alt||it.t||'3D artwork by kaiotu';
+const show=()=>{resetZoom();const{it,k}=seq[pos],w=it.imgs[k];if(vimg.getAttribute('src')!==w.src)vimg.classList.add('ld');vimg.src=w.src;vimg.alt=w.alt||it.t||'3D artwork by kaiotu';
   if(w.w)vimg.width=w.w,vimg.height=w.h;
   const many=seq.length>1;prev.hidden=next.hidden=!many;vcount.textContent=many?`${pos+1} / ${seq.length}`:'';
   vmeta.textContent='';
   if(it.t){const b=document.createElement('b');b.textContent=it.t;vmeta.append(b)}
-  const rest=[it.d,it.s,it.dt].filter(Boolean).join(' · ');
+  const rest=[it.d,it.s].filter(Boolean).join(' · ');
   if(rest)vmeta.append((it.t?' — ':'')+rest);
   if(many){const n=seq[(pos+1)%seq.length];new Image().src=n.it.imgs[n.k].src}};
 const go=d=>{pos=(pos+d+seq.length)%seq.length;show();T('vnav',seq[pos].it.t,d>0?'next':'prev')};
@@ -150,62 +150,16 @@ const up=e=>{
   if(Math.abs(dx)<6&&Math.abs(dy)<6){if(S===1&&document.elementFromPoint(e.clientX,e.clientY)===stage){dlg.close();return}zoomTo(ZOOM,e.clientX,e.clientY);T('zoom',seq[pos].it.t,'tap')}
   else if(seq.length>1&&Math.abs(dx)>Math.abs(dy)*1.5&&Math.abs(dx+v*.12)>60)go(dx<0?1:-1)};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-vimg.addEventListener('load',paint1);
-
-/* recent work: relative ages ("2H", "3 DAYS", "1 MONTH"), refreshed every minute */
-const ago=(t,p)=>{const s=Math.max(0,(Date.now()-t)/1e3),m=s/60,h=m/60,d=h/24,mo=d/30.44,y=d/365.25,n=(v,u)=>{v=Math.floor(v);return v+' '+u+(v>1?'S':'')};
-  if(p==='month')return mo<1?'THIS MONTH':(y>=1?n(y,'YEAR'):n(mo,'MONTH'))+' AGO';
-  if(p==='day'&&d<1)return 'TODAY';
-  if(m<1)return 'JUST NOW';if(m<60)return Math.floor(m)+' MIN AGO';if(h<24)return Math.floor(h)+'H AGO';if(d<7)return n(d,'DAY')+' AGO';if(d<30.44)return n(d/7,'WEEK')+' AGO';if(y>=1)return n(y,'YEAR')+' AGO';return n(mo,'MONTH')+' AGO'};
-const tick1=()=>$$('time.rel').forEach(e=>{e.textContent=ago(+e.dataset.t,e.dataset.p)});
-tick1();setInterval(tick1,6e4);
-
-/* recent work: continuous drift that loops without a jump (one hidden copy of the list).
-   Pause/Play; arrows appear while paused; mouse drag + touch swipe work any time. */
-const strip=$('#strip'),pb=$('#rpause'),tools=$('#rtools'),rp=$('#rprev'),rn=$('#rnext');
-if(strip&&strip.scrollWidth>strip.clientWidth+8){
-  const ul=$('ul',strip),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const base=[...ul.children],w0=ul.scrollWidth+16,K=Math.max(3,Math.ceil(strip.clientWidth/w0)+2); // K copies: we always rest in the 2nd one
-  for(let k=1;k<K;k++)base.forEach(li=>{const c=li.cloneNode(true);c.setAttribute('aria-hidden','true');c.setAttribute('inert','');c.dataset.clone='';
-    const b=$('button',c);b&&(b.removeAttribute('data-i'),b.tabIndex=-1);ul.append(c)});
-  const h=()=>w0; // width of one copy incl. gap
-  let run=!rm,hold=false,seen=false,pos=h(),last=0,raf=0,idle=0,rs=0;
-  strip.scrollLeft=pos;
-  const wrap=()=>{if(strip.scrollLeft>=2*h()){strip.scrollLeft-=h()}else if(strip.scrollLeft<h()){strip.scrollLeft+=h()}pos=strip.scrollLeft};
-  const tick=t=>{raf=0;if(!run||hold||!seen){last=0;return}
-    if(last){pos+=(t-last)*SPEED/1e3;if(pos>=2*h())pos-=h();strip.scrollLeft=pos}
-    last=t;raf=requestAnimationFrame(tick)};
-  const SPEED=22; // px per second
-  const kick=()=>{if(!raf&&run&&!hold&&seen){pos=strip.scrollLeft;last=0;raf=requestAnimationFrame(tick)}};
-  const sync=()=>{pb.textContent=run?'Pause':'Play';pb.setAttribute('aria-pressed',!run);pb.setAttribute('aria-label',run?'Pause automatic scrolling':'Play automatic scrolling');rp.hidden=rn.hidden=run};
-  const hold1=v=>{hold=v;if(!v)kick()};
-  const step=()=>(ul.firstElementChild.offsetWidth+16)*2;
-  tools.hidden=false;sync();strip.parentElement.classList.add('live');
-  pb.onclick=()=>{run=!run;sync();kick()};
-  rp.onclick=()=>strip.scrollBy({left:-step(),behavior:'smooth'});rn.onclick=()=>strip.scrollBy({left:step(),behavior:'smooth'});
-  strip.addEventListener('scroll',()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!raf)wrap()},140)},{passive:true});
-  strip.addEventListener('mouseenter',()=>hold1(true));strip.addEventListener('mouseleave',()=>{hold1(false)});
-  strip.addEventListener('focusin',()=>hold1(true));strip.addEventListener('focusout',()=>hold1(false));
-  strip.addEventListener('touchstart',()=>{hold=true},{passive:true});
-  strip.addEventListener('touchend',()=>{clearTimeout(rs);rs=setTimeout(()=>hold1(false),1800)},{passive:true});
-  strip.addEventListener('wheel',()=>{pos=strip.scrollLeft},{passive:true});
-  /* mouse drag (click-through suppressed once it moved) */
-  let d=null,moved=false;
-  strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;d={x:e.clientX,s:strip.scrollLeft};moved=false});
-  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(!moved&&Math.abs(dx)>5){moved=true;strip.classList.add('drag')}if(moved){strip.scrollLeft=d.s-dx;pos=strip.scrollLeft}});
-  addEventListener('pointerup',()=>{if(d){d=null;strip.classList.remove('drag');pos=strip.scrollLeft}});
-  strip.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
-  new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)kick()}).observe(strip);
-  if(rm){hold=true}
-}
+vimg.addEventListener('load',()=>{paint1();vimg.classList.remove('ld')});vimg.addEventListener('error',()=>vimg.classList.remove('ld'));
 
 /* contributions: baked in at build time; refreshed from the edge function only
    when something is missing or older than a day, at most once per 6h per browser. */
 const cards=$$('.x[data-id]'),nf=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
 const stale=data.expUpdated?Date.now()-data.expUpdated>864e5:true;
 const missing=cards.some(c=>c.dataset.ok!=='1');
+const clean=n=>(n||'').replace(/\[[^\]]*\]/g,' ').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,' ').replace(/\s[-–|:]\s*(release|update\b.*|beta|new\b.*)$/i,'').replace(/\s+/g,' ').trim()||n;
 const paint=list=>list.forEach(e=>{const c=cards.find(x=>x.dataset.id===e.id);if(!c||!e.resolved)return;
-  $('h3',c).textContent=e.name;
+  $('h3',c).textContent=clean(e.name);
   if(typeof e.visits==='number')$('.vis',c).textContent=nf.format(e.visits)+' Visits';
   const a=$('a.card',c),go=$('.go',c);if(e.url){a.href=e.url;a.target='_blank';a.rel='noopener';go.hidden=false}
   if(e.thumb&&!$('.im img',c)){const i=new Image();i.src=e.thumb;i.alt='';i.loading='lazy';i.width=768;i.height=432;$('.im',c).append(i);$('.ph',c)?.remove()}});
@@ -297,7 +251,7 @@ $$('a[data-app]').forEach(a=>a.addEventListener('click',e=>{
     if(el.closest('.hero')&&el.matches('a')){T('cta',el.classList.contains('btn')?'explore':'contributions');return}
     if(el.closest('.xgrid')){const h=el.querySelector('h3');T('experience',h?h.textContent:'');return}
     const where=el.closest('#cpanel')?'panel':'footer';
-    if(el.closest('#contact')&&el.classList.contains('btn')){T('connect',el.matches('[data-copy]')?'copy':'discord');return}
+    if(el.closest('#contact')&&el.classList.contains('btn')){T('connect','panel');return}
     if(el.closest('.icons,.clist')){
       if(el.matches('[data-copy]')){T('copy','discord',where);return}
       const h=el.href||'';T('social',/^mailto:/.test(h)?'email':/x\.com|twitter\.com/.test(h)?'x':/discord/.test(h)?'discord':host(h),where);return}

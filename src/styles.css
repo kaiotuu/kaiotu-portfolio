@@ -481,10 +481,54 @@ footer .big .dim{color:#5c5c69}
 .js .hero h1.rv,.js .hero .lead.rv{opacity:1;transform:none;transition:none}
 @media(prefers-reduced-motion:reduce){.ln>span{animation:none!important}}
 /* idle loop after the entrance: a soft light passes over the subtitle, the status dot breathes */
-:root{--blb:#5c5c69;--blh:#d6d6e0}
+:root{--blb:#70707f;--blh:#d6d6e0}
 :root:not([data-theme=dark]){--blb:var(--mute);--blh:#0b0b0e}
-:root .hero .lead .ln>span.bl{background:linear-gradient(100deg,var(--blb) 40%,var(--blh) 50%,var(--blb) 60%) 100% 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lnup 1.05s var(--ease) .29s both,bshine 8s ease-in-out 2s infinite}
+:root .hero .lead .ln>span.bl{background:linear-gradient(100deg,var(--blb) 40%,var(--blh) 50%,var(--blb) 60%) 100% 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lnup 1.05s var(--ease) .29s both,bshine 10s ease-in-out 2s infinite}
 @keyframes bshine{0%{background-position:100% 0}45%,100%{background-position:0 0}}
 .avail.on .adot{animation:halo 3.4s ease-in-out infinite}
 @keyframes halo{0%,100%{box-shadow:0 0 0 3px rgba(52,210,123,.2)}50%{box-shadow:0 0 0 7px rgba(52,210,123,.03)}}
 @media(prefers-reduced-motion:reduce){:root .hero .lead .ln>span.bl{animation:none!important;background:none;color:var(--blb)}.avail.on .adot{animation:none!important}}
+/* ===== polish pass ===== */
+/* spacing: hero sits a little higher, Work flows straight into Recent */
+.hero{padding:clamp(36px,5vw,72px) 0 clamp(52px,6vw,88px)}
+#work{padding-bottom:clamp(36px,4.4vw,64px)}
+#recent{padding-top:clamp(36px,4.4vw,64px)}
+/* small labels: a touch larger, muted text a touch clearer */
+.eyebrow{font-size:12px}
+.stats span{font-size:13px}
+footer .big .dim{color:var(--blb)}
+/* Recent Work: a still row of small Work tiles */
+.rrow{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1099px){.rrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.rrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rrow .wf{padding:40px 12px 11px}
+.rrow .wf h3{font-size:13.5px}
+.rrow .wf .wd{margin-top:3px;font-size:12px}
+@media(hover:none){.rrow .wf .wd{display:block}}
+/* Contributions: every card ends on the same line, one arrow only */
+.x{display:flex;flex-direction:column}
+.x a.card{display:flex;flex-direction:column;flex:1}
+.x .go{margin-top:auto;padding-top:12px}
+.x .go::after{content:none}
+.x .vis{min-height:0}
+@media(max-width:700px){.xgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.x a.card{border-radius:12px;padding-bottom:14px}.x h3{font-size:15px;margin:12px 12px 0}.x .vis{font-size:13px;margin:2px 12px 0}.x .go{font-size:13px;margin-inline:12px;padding-top:8px}}
+/* About: events sit under the text so both columns carry weight; one chip style */
+.about .t .ev{margin-top:clamp(32px,4vw,52px);max-width:520px}
+.skills.tools li{background:transparent;border-color:var(--line)}
+.about>div:last-child .skills:last-child{margin-bottom:0}
+/* footer: copyright + back to top */
+.fine{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap}
+.fine a{color:var(--mute);text-decoration:none;transition:color .25s}
+.fine a:hover{color:var(--fg)}
+/* viewer: counter top-left, title under the image, soft fade between images */
+#viewer .v-top{left:0;justify-content:space-between;pointer-events:none}
+#viewer .v-top>*{pointer-events:auto}
+#viewer .v-count{display:block;padding-left:8px;font-size:14px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.72)}
+#viewer .v-bot{display:block;position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 16px 14px;pointer-events:none}
+#viewer .v-hint{display:none}
+#viewer .v-meta{margin:0 auto;font-size:14px;color:rgba(255,255,255,.72);text-shadow:0 1px 10px rgba(0,0,0,.9)}
+#viewer .v-meta b{color:#fff}
+#viewer .v-stage img{max-height:86dvh;transition:transform .22s var(--ease),opacity .22s ease}
+#viewer .v-stage img.ld{opacity:0;transition:none}
+@media(prefers-reduced-motion:reduce){#viewer .v-stage img{transition:none}}
+#recent{padding-bottom:clamp(56px,7vw,96px)}
