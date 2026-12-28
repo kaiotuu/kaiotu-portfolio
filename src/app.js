@@ -152,6 +152,45 @@ const up=e=>{
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 vimg.addEventListener('load',()=>{paint1();vimg.classList.remove('ld')});vimg.addEventListener('error',()=>vimg.classList.remove('ld'));
 
+/* recent work: continuous drift that loops without a jump (one hidden copy of the list).
+   Pause/Play; arrows appear while paused; mouse drag + touch swipe work any time. */
+const strip=$('#strip'),pb=$('#rpause'),tools=$('#rtools'),rp=$('#rprev'),rn=$('#rnext');
+if(strip&&strip.scrollWidth>strip.clientWidth+8){
+  const ul=$('ul',strip),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const base=[...ul.children],w0=ul.scrollWidth+16,K=Math.max(3,Math.ceil(strip.clientWidth/w0)+2); // K copies: we always rest in the 2nd one
+  for(let k=1;k<K;k++)base.forEach(li=>{const c=li.cloneNode(true);c.setAttribute('aria-hidden','true');c.setAttribute('inert','');c.dataset.clone='';
+    const b=$('button',c);b&&(b.removeAttribute('data-i'),b.tabIndex=-1);ul.append(c)});
+  const h=()=>w0; // width of one copy incl. gap
+  let run=!rm,hold=false,seen=false,pos=h(),last=0,raf=0,idle=0,rs=0;
+  strip.scrollLeft=pos;
+  const wrap=()=>{if(strip.scrollLeft>=2*h()){strip.scrollLeft-=h()}else if(strip.scrollLeft<h()){strip.scrollLeft+=h()}pos=strip.scrollLeft};
+  const tick=t=>{raf=0;if(!run||hold||!seen){last=0;return}
+    if(last){pos+=(t-last)*SPEED/1e3;if(pos>=2*h())pos-=h();strip.scrollLeft=pos}
+    last=t;raf=requestAnimationFrame(tick)};
+  const SPEED=22; // px per second
+  const kick=()=>{if(!raf&&run&&!hold&&seen){pos=strip.scrollLeft;last=0;raf=requestAnimationFrame(tick)}};
+  const sync=()=>{pb.textContent=run?'Pause':'Play';pb.setAttribute('aria-pressed',!run);pb.setAttribute('aria-label',run?'Pause automatic scrolling':'Play automatic scrolling');rp.hidden=rn.hidden=run};
+  const hold1=v=>{hold=v;if(!v)kick()};
+  const step=()=>(ul.firstElementChild.offsetWidth+16)*2;
+  tools.hidden=false;sync();strip.parentElement.classList.add('live');
+  pb.onclick=()=>{run=!run;sync();kick()};
+  rp.onclick=()=>strip.scrollBy({left:-step(),behavior:'smooth'});rn.onclick=()=>strip.scrollBy({left:step(),behavior:'smooth'});
+  strip.addEventListener('scroll',()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!raf)wrap()},140)},{passive:true});
+  strip.addEventListener('mouseenter',()=>hold1(true));strip.addEventListener('mouseleave',()=>{hold1(false)});
+  strip.addEventListener('focusin',()=>hold1(true));strip.addEventListener('focusout',()=>hold1(false));
+  strip.addEventListener('touchstart',()=>{hold=true},{passive:true});
+  strip.addEventListener('touchend',()=>{clearTimeout(rs);rs=setTimeout(()=>hold1(false),1800)},{passive:true});
+  strip.addEventListener('wheel',()=>{pos=strip.scrollLeft},{passive:true});
+  /* mouse drag (click-through suppressed once it moved) */
+  let d=null,moved=false;
+  strip.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;d={x:e.clientX,s:strip.scrollLeft};moved=false});
+  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(!moved&&Math.abs(dx)>5){moved=true;strip.classList.add('drag')}if(moved){strip.scrollLeft=d.s-dx;pos=strip.scrollLeft}});
+  addEventListener('pointerup',()=>{if(d){d=null;strip.classList.remove('drag');pos=strip.scrollLeft}});
+  strip.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+  new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(seen)kick()}).observe(strip);
+  if(rm){hold=true}
+}
+
 /* contributions: baked in at build time; refreshed from the edge function only
    when something is missing or older than a day, at most once per 6h per browser. */
 const cards=$$('.x[data-id]'),nf=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});

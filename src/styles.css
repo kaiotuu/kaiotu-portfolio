@@ -532,3 +532,10 @@ footer .big .dim{color:var(--blb)}
 #viewer .v-stage img.ld{opacity:0;transition:none}
 @media(prefers-reduced-motion:reduce){#viewer .v-stage img{transition:none}}
 #recent{padding-bottom:clamp(56px,7vw,96px)}
+/* Recent Work drifts again: heading on the left, Pause on the right */
+.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.rhead .eyebrow{display:block}
+.pause{color:var(--mute);font-size:14px}
+.pause:hover{color:var(--fg);text-decoration:none}
+.strip .cap{margin-top:10px;font-size:14px}
+.strip .cap time{font-size:12.5px}

@@ -100,9 +100,10 @@ const catHtml = shelfCats.map((c, ci) => {
 const tabsHtml = shelfCats.map((c, ci) => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${ci === firstShown}">${esc(c.name)}<span class="n">${catCount.get(c.id)}</span></button>`).join('');
 
 const fmtMonth = (d) => { const p = parseDate(d); return p ? new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(p.t) : ''; };
-/* Recent Work: a still row of the same tiles as Work (no auto-scroll); the date shows as "Oct 2026" */
+/* Recent Work: a strip that drifts sideways on its own (src/app.js); the date shows as "Oct 2026" */
+const recentLi = (it) => `<li><button type="button" class="thumb" data-i="${idxR.get(it)}" aria-label="View ${esc(it.title || 'artwork')}, ${esc(fmtMonth(it.date))}">${picture(it.imgs[0].rel, { sizes: '200px', alt: altOf(it) })}</button><p class="cap"><span>${esc(it.title || '')}</span><time datetime="${esc(it.date)}">${esc(fmtMonth(it.date))}</time></p></li>`;
 const recentHtml = recent.length
-  ? `<ul class="row rrow">${recent.map((it) => `<li class="item"><article class="wc"><button type="button" class="thumb" data-i="${idxR.get(it)}" aria-label="View ${esc(it.title || 'artwork')}, ${esc(fmtMonth(it.date))}">${picture(it.imgs[0].rel, { sizes: '(min-width:1100px) 20vw, (min-width:701px) 30vw, 45vw', alt: altOf(it) })}</button><div class="wf"><h3>${esc(it.title || 'Untitled')}</h3><p class="wd"><time datetime="${esc(it.date)}">${esc(fmtMonth(it.date))}</time></p></div></article></li>`).join('')}</ul>`
+  ? `<div class="stripwrap"><div class="strip" id="strip" tabindex="0" role="region" aria-label="Recent work, scrolls sideways"><ul>${recent.map(recentLi).join('')}</ul></div></div>`
   : `<div class="rempty"><p><strong>No creations yet.</strong></p><p>New projects will appear here soon.</p></div>`;
 
 /* ---------- contributions (order always follows contributions.json) ---------- */
@@ -223,7 +224,7 @@ ${catHtml}
 </div></section>
 
 <section id="recent"><div class="wrap">
-<div class="sec-head"><span class="eyebrow">Latest</span><h2>Recent Work</h2></div>
+<div class="sec-head rhead"><div><span class="eyebrow">Latest</span><h2>Recent Work</h2></div><div class="rtools" id="rtools" hidden><button type="button" class="rarrow" id="rprev" aria-label="Previous" hidden>${arrow('M15 5l-7 7 7 7')}</button><button type="button" class="rarrow" id="rnext" aria-label="Next" hidden>${arrow('M9 5l7 7-7 7')}</button><button type="button" class="pause" id="rpause" aria-pressed="false" aria-label="Pause automatic scrolling">Pause</button></div></div>
 ${recentHtml}
 </div></section>
 
